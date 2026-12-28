@@ -1,11 +1,13 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import ProfileArch from '@/Components/ProfileArch';
 import TopBar from '@/Components/TopBar';
+import WaitingCount from '@/Components/WaitingCount';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import {
     AdjustmentsHorizontalIcon,
     ArrowRightStartOnRectangleIcon,
     Bars3Icon,
+    BuildingLibraryIcon,
     ChatBubbleLeftRightIcon,
     ChevronDoubleLeftIcon,
     ClipboardDocumentCheckIcon,
@@ -32,6 +34,7 @@ const linksFor = ({ member, can }) =>
         member && { name: 'my-profile.show', label: 'My profile', icon: IdentificationIcon, active: 'my-profile.*', menu: true },
         can.reviewProfiles && { name: 'admin.reviews.index', label: 'Reviews', icon: ClipboardDocumentCheckIcon, active: 'admin.reviews.*', tab: 'Reviews' },
         can.manageReports && { name: 'admin.reports.index', label: 'Reports', icon: FlagIcon, tab: 'Reports' },
+        can.manageMosques && { name: 'admin.mosques.index', label: 'Mosque partners', icon: BuildingLibraryIcon },
         can.manageSettings && { name: 'admin.site-settings.edit', label: 'Site rules', icon: AdjustmentsHorizontalIcon },
         can.manageSettings && { name: 'admin.brand-settings.edit', label: 'Brand settings', icon: SwatchIcon },
         can.manageSettings && { name: 'admin.mail-settings.edit', label: 'Email settings', icon: EnvelopeIcon },
@@ -39,20 +42,6 @@ const linksFor = ({ member, can }) =>
     ].filter(Boolean);
 
 const currentPage = ({ name, active }) => (route().current(active ?? name) ? 'page' : undefined);
-
-/** How many things wait on that page. */
-function Count({ name, className = '' }) {
-    const count = usePage().props.waiting[name] ?? 0;
-
-    return (
-        count > 0 && (
-            <span className={`count bg-accent text-primary-deep ${className}`}>
-                {count > 99 ? '99+' : count}
-                <span className="sr-only"> waiting</span>
-            </span>
-        )
-    );
-}
 
 function NavLinks({ links, collapsed, ...props }) {
     return links.map((link) => (
@@ -66,7 +55,7 @@ function NavLinks({ links, collapsed, ...props }) {
         >
             <link.icon className="size-5.5 shrink-0" aria-hidden="true" />
             <span className={collapsed ? 'sr-only' : 'truncate'}>{link.label}</span>
-            <Count name={link.name} className={collapsed ? 'absolute start-8 top-1' : 'ms-auto'} />
+            <WaitingCount name={link.name} className={collapsed ? 'absolute start-8 top-1' : 'ms-auto'} />
         </Link>
     ));
 }
@@ -158,7 +147,7 @@ export default function AuthenticatedLayout({ header, art, children }) {
                         <Link key={link.name} href={route(link.name)} aria-current={currentPage(link)} className="phone-tab">
                             <link.icon className="size-6" aria-hidden="true" />
                             {link.tab}
-                            <Count name={link.name} className="absolute start-1/2 top-1.5 ms-1.5" />
+                            <WaitingCount name={link.name} className="absolute start-1/2 top-1.5 ms-1.5" />
                         </Link>
                     ))}
                 <button type="button" onClick={() => setMenuOpen(true)} className="phone-tab">

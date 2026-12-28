@@ -8,7 +8,7 @@ export default function UserMenu({ auth, links }) {
     const { user, member } = auth;
 
     return (
-        <Menu as="div" className="relative ms-auto shrink-0">
+        <Menu as="div" className="relative shrink-0">
             <MenuButton className="user-chip">
                 <span className="user-photo">
                     {member?.photoUrl ? (

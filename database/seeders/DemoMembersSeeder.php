@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProfileStatus;
+use App\Models\MatchSuggestion;
 use App\Models\MosquePartner;
 use App\Models\Profile;
 use App\Models\Report;
@@ -94,6 +95,20 @@ class DemoMembersSeeder extends Seeder
 
         $this->contacts();
         $this->mosques();
+        $this->suggestions();
+    }
+
+    /**
+     * The team introduces two people to each other.
+     */
+    private function suggestions(): void
+    {
+        $profile = fn (string $name): Profile => User::firstWhere('email', "{$name}@example.com")->profile;
+        [$groom, $sumayyah] = [$profile('groom'), $profile('sumayyah')];
+
+        if ($groom->suggestions()->doesntExist()) {
+            MatchSuggestion::introduce($groom, $sumayyah, User::role('admin')->firstOrFail(), 'You both want to settle close to family.');
+        }
     }
 
     /**

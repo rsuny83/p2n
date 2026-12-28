@@ -101,7 +101,7 @@ function Admirers({ people, total }) {
     return (
         <Panel title="Interested in you" action={total > people.length && <Link href={route('interests.index')} className="link-underline text-primary">All {total}</Link>}>
             {people.length === 0 && (
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center gap-3 text-center">
                     <Art icon={HeartIcon} couple />
                     <p>Nobody waits for an answer. Send the first interest yourself: they see it straight away.</p>
                 </div>
@@ -132,7 +132,7 @@ function LatestMessages({ conversations }) {
     return (
         <Panel title="Messages" action={conversations.length > 0 && <Link href={route('messages.index')} className="link-underline text-primary">Open all</Link>}>
             {conversations.length === 0 ? (
-                <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center gap-3 text-center">
                     <Art icon={ChatBubbleLeftRightIcon} />
                     <p>A private chat opens here as soon as you both say yes.</p>
                 </div>

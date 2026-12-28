@@ -19,6 +19,11 @@ class MemberActivity extends Notification
         return new self("{$from->firstName()} is interested in you", "{$from->firstName()} has read your profile and would like to get to know you.", 'See the interest', route('interests.index'));
     }
 
+    public static function matchSuggested(User $suggested, Profile $profile): self
+    {
+        return new self("Our team suggests {$suggested->firstName()}", "Our team has looked at your profile and thinks that you and {$suggested->firstName()} may fit well. Take a look, and decide in your own time.", 'Open the profile', route('members.show', $profile));
+    }
+
     public static function interestAccepted(User $from, Profile $profile): self
     {
         return new self("{$from->firstName()} accepted your interest", "Your interest is mutual, alhamdulillah. You and {$from->firstName()} can now write to each other.", 'Say salam', route('messages.show', $profile));

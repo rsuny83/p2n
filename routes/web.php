@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BrandSettingsController;
 use App\Http\Controllers\Admin\MailSettingsController;
+use App\Http\Controllers\Admin\MatchSuggestionController;
 use App\Http\Controllers\Admin\MosqueMaterialController;
 use App\Http\Controllers\Admin\MosquePartnerController;
 use App\Http\Controllers\Admin\ProfileReviewController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchPreviewController;
+use App\Http\Controllers\SuggestionController;
 use App\Models\Profile;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +77,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::patch('/members/{profile}/interest', [InterestController::class, 'update'])->whereNumber('profile')->name('interests.update');
     Route::post('/members/{profile}/favorite', [FavoriteController::class, 'store'])->whereNumber('profile')->name('favorites.store');
     Route::delete('/members/{profile}/favorite', [FavoriteController::class, 'destroy'])->whereNumber('profile')->name('favorites.destroy');
+    Route::delete('/members/{profile}/suggestion', [SuggestionController::class, 'destroy'])->whereNumber('profile')->name('suggestions.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'approved:once'])->group(function () {
@@ -97,6 +100,11 @@ Route::middleware(['auth', 'verified', 'permission:review profiles'])->prefix('a
     Route::get('/reviews', [ProfileReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/{profile}', [ProfileReviewController::class, 'show'])->name('reviews.show');
     Route::put('/reviews/{profile}', [ProfileReviewController::class, 'update'])->name('reviews.update');
+});
+
+Route::middleware(['auth', 'verified', 'permission:suggest matches'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/suggestions', [MatchSuggestionController::class, 'index'])->name('suggestions.index');
+    Route::post('/suggestions', [MatchSuggestionController::class, 'store'])->name('suggestions.store');
 });
 
 Route::middleware(['auth', 'verified', 'permission:manage mosque partners'])->prefix('admin')->name('admin.')->group(function () {

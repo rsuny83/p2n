@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Multicaret\Acquaintances\Models\Friendship;
 use Multicaret\Acquaintances\Status;
@@ -80,6 +81,16 @@ class Profile extends Model implements HasMedia
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * People the team recommended to this member.
+     *
+     * @return HasMany<MatchSuggestion, $this>
+     */
+    public function suggestions(): HasMany
+    {
+        return $this->hasMany(MatchSuggestion::class);
     }
 
     public function registerMediaCollections(): void

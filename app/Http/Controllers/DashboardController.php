@@ -40,10 +40,15 @@ class DashboardController extends Controller
     {
         $isApproved = $profile?->status === ProfileStatus::Approved;
         $connections = new Connections($user);
+        $suggestions = $isApproved ? $profile->suggestions()->get()->keyBy('suggested_profile_id') : collect();
+        $dismissed = $suggestions->whereNotNull('dismissed_at')->keys();
         // Suggest new people only, not those with whom something is already going on.
         $scores = $isApproved
-            ? $this->matchmaker->rank($profile, Profile::visibleTo($profile)->whereNotIn('user_id', $connections->statuses()->keys()))
-                ->filter(fn (int $score): bool => $score >= $this->settings->minimum_match_score)
+            ? $this->matchmaker->rank($profile, Profile::visibleTo($profile)->whereNotIn('user_id', $connections->statuses()->keys())->whereNotIn('id', $dismissed))
+                ->filter(fn (int $score, int $id): bool => $score >= $this->settings->minimum_match_score || $suggestions->has($id))
+                // People chosen by the team come first. The order by score stays as it is.
+                ->partition(fn (int $score, int $id): bool => $suggestions->has($id))
+                ->pipe(fn (Collection $parts): Collection => $parts[0]->union($parts[1]))
             : collect();
 
         return Inertia::render('Dashboard', [
@@ -63,6 +68,7 @@ class DashboardController extends Controller
                 ->map(fn (Profile $match): array => [
                     ...$match->summaryFor($user, $connections),
                     'reasons' => $this->matchmaker->reasons($profile, $match),
+                    'suggestion' => ($suggestion = $suggestions->get($match->id)) === null ? null : ['note' => $suggestion->note],
                 ])->values(),
             'admirers' => fn (): Collection => $isApproved ? $this->admirers($user, $profile, $connections) : collect(),
             'conversations' => fn (): Collection => $isApproved ? (new Conversations($user, $connections))->all()->take(self::ShownContacts) : collect(),

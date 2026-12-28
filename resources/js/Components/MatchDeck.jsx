@@ -3,8 +3,8 @@ import InterestButton from '@/Components/InterestButton';
 import ProfileArch from '@/Components/ProfileArch';
 import SaveButton from '@/Components/SaveButton';
 import ScoreRing from '@/Components/ScoreRing';
-import { ArrowLeftIcon, ArrowRightIcon, LockClosedIcon } from '@heroicons/react/24/outline';
-import { Link } from '@inertiajs/react';
+import { ArrowLeftIcon, ArrowRightIcon, LockClosedIcon, SparklesIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 /** The best matches, one person at a time. Whoever gets an interest leaves the deck and the next one follows. */
@@ -50,6 +50,15 @@ export default function MatchDeck({ matches }) {
                 </Link>
 
                 <div className="min-w-0">
+                    {match.suggestion && (
+                        <div className="mb-4 rounded-control bg-surface-alt px-4 py-3">
+                            <p className="flex items-center gap-2 font-semibold text-primary">
+                                <SparklesIcon className="size-5 text-accent-dark" aria-hidden="true" />
+                                Suggested by our team
+                            </p>
+                            {match.suggestion.note && <p className="mt-1 text-sm break-words">{match.suggestion.note}</p>}
+                        </div>
+                    )}
                     <h3 className="text-3xl font-semibold text-primary">
                         {match.firstName}, {match.age}
                     </h3>
@@ -63,6 +72,16 @@ export default function MatchDeck({ matches }) {
                         <Link href={route('members.show', match.id)} className="link-underline ms-2 text-primary">
                             Open profile
                         </Link>
+                        {match.suggestion && (
+                            <button
+                                type="button"
+                                onClick={() => router.delete(route('suggestions.destroy', match.id), { preserveScroll: true, preserveState: true })}
+                                className="flex min-h-11 items-center gap-1.5 px-2 font-semibold text-primary"
+                            >
+                                <XMarkIcon className="size-5" aria-hidden="true" />
+                                Not for me
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>

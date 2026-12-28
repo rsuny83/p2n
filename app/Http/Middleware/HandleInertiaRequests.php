@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'reviewProfiles' => (bool) $request->user()?->can('review profiles'),
                     'manageReports' => (bool) $request->user()?->can('manage reports'),
+                    'suggestMatches' => (bool) $request->user()?->can('suggest matches'),
                     'manageMosques' => (bool) $request->user()?->can('manage mosque partners'),
                     'manageSettings' => (bool) $request->user()?->can('manage settings'),
                 ],

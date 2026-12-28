@@ -74,7 +74,7 @@ return [
     'starting_footer_text' => 'A private place for Muslims who are serious about marriage.',
 
     /*
-    | Fonts the super admin can choose from: name => [Bunny Fonts slug, fallback].
+    | Fonts the super admin can choose from: name => [slug, fallback]. The files come from vite.config.js.
     */
 
     'fonts' => [

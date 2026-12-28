@@ -101,16 +101,16 @@ class BrandSettings extends Settings
     }
 
     /**
-     * The stylesheet that loads the chosen fonts.
+     * The two chosen fonts, by the names the build gives them.
+     *
+     * @return list<string>
      */
-    public function fontsUrl(): string
+    public function fontAliases(): array
     {
-        $families = collect([$this->font_heading, $this->font_body])
-            ->unique()
-            ->map(fn (string $font): string => config("brand.fonts.{$font}.0").':400,500,600,700')
-            ->implode('|');
-
-        return "https://fonts.bunny.net/css?family={$families}&display=swap";
+        return array_values(array_unique([
+            config("brand.fonts.{$this->font_heading}.0"),
+            config("brand.fonts.{$this->font_body}.0"),
+        ]));
     }
 
     /**

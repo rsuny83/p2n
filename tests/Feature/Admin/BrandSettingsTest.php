@@ -41,7 +41,9 @@ class BrandSettingsTest extends TestCase
             $this->get(route($page))
                 ->assertOk()
                 ->assertSee('--color-primary:#123456', false)
-                ->assertSee('family=lora:', false)
+                ->assertSee('--font-display:\'Lora\'', false)
+                ->assertSee('assets/lora-', false)
+                ->assertDontSee('assets/poppins-', false)
                 ->assertSee('New Name');
         }
     }

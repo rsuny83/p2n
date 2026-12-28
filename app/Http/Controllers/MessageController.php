@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\InterestStatus;
+use App\Models\Profile;
+use App\Notifications\MemberActivity;
+use App\Services\Connections;
+use App\Services\Conversations;
+use App\Settings\SiteSettings;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MessageController extends Controller
+{
+    private const int PerPage = 40;
+
+    public function index(Request $request): Response
+    {
+        $conversations = new Conversations($request->user(), new Connections($request->user()));
+
+        return Inertia::render('Messages/Index', [
+            'conversations' => fn () => $conversations->all(),
+            'partner' => null,
+            'status' => session('status'),
+        ]);
+    }
+
+    /**
+     * One conversation beside the list. The page asks again every few seconds, so new messages appear by themselves.
+     */
+    public function show(Request $request, int $profile): Response
+    {
+        [$conversations, $partner] = $this->open($request, $profile);
+        $limit = min(600, max(self::PerPage, $request->integer('limit')));
+
+        $chat = $conversations->with($partner, $limit);
+        $conversations->markAsRead($partner);
+
+        return Inertia::render('Messages/Index', [
+            'partner' => $conversations->partner($partner),
+            'chat' => [...$chat, 'nextLimit' => min(600, $limit + self::PerPage)],
+            'conversations' => fn () => $conversations->all(),
+            'reportReasons' => config('profile.report_reasons'),
+            'status' => session('status'),
+        ]);
+    }
+
+    public function store(Request $request, int $profile, SiteSettings $site): RedirectResponse
+    {
+        $body = $request->validate(['body' => ['required', 'string', 'max:2000']])['body'];
+        [$conversations, $partner] = $this->open($request, $profile);
+        $user = $request->user();
+
+        $hadReadAll = (new Connections($user))->change($partner, function (Connections $connections) use ($conversations, $partner, $body): bool {
+            abort_unless($connections->statusWith($partner) === InterestStatus::Mutual, 404);
+
+            return $conversations->send($partner, $body);
+        });
+
+        // One email for a row of messages, not one for each.
+        if ($hadReadAll && $site->email_messages && $partner->email_messages) {
+            $partner->user->notifyLater(MemberActivity::messageReceived($user, $user->profile));
+        }
+
+        return back();
+    }
+
+    /**
+     * @return array{Conversations, Profile}
+     */
+    private function open(Request $request, int $profile): array
+    {
+        $connections = new Connections($request->user());
+        $partner = Profile::with(['user', 'media'])->findOrFail($profile);
+
+        abort_unless($connections->statusWith($partner) === InterestStatus::Mutual, 404);
+
+        return [new Conversations($request->user(), $connections), $partner];
+    }
+}

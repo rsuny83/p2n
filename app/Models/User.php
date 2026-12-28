@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Models;
+
+use Cmgmyr\Messenger\Models\Thread;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
+use Multicaret\Acquaintances\Models\InteractionRelation;
+use Multicaret\Acquaintances\Traits\CanFavorite;
+use Multicaret\Acquaintances\Traits\Friendable;
+use Spatie\Permission\Traits\HasRoles;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+
+#[Fillable(['name', 'email', 'password'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable implements MustVerifyEmail
+{
+    /** @use HasFactory<UserFactory> */
+    use CanFavorite, Friendable, HasFactory, HasRoles, Notifiable;
+
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            // Through the model, so that the photo files go too.
+            $user->profile()->first()?->delete();
+
+            // These have no foreign key to the user. Messages go with their conversation.
+            $user->findFriendships()->delete();
+            InteractionRelation::where('subject_type', $user->getMorphClass())->where('subject_id', $user->id)->delete();
+            Thread::whereHas('participants', fn ($participants) => $participants->where('user_id', $user->id))->forceDelete();
+        });
+    }
+
+    /**
+     * The only name other members see.
+     */
+    public function firstName(): string
+    {
+        return Str::before(trim($this->name), ' ');
+    }
+
+    /**
+     * Send an email after the page has been answered, so nobody waits for the mail server. A failed one is only logged.
+     */
+    public function notifyLater(Notification $notification): void
+    {
+        defer(function () use ($notification): void {
+            try {
+                $this->notify($notification);
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+            }
+        });
+    }
+
+    public function roleLabel(): string
+    {
+        return match (true) {
+            $this->hasRole('super-admin') => 'Super admin',
+            $this->hasRole('admin') => 'Admin',
+            default => 'Member',
+        };
+    }
+
+    /**
+     * @return HasOne<Profile, $this>
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+}

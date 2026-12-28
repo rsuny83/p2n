@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\BrandSettingsController;
 use App\Http\Controllers\Admin\MailSettingsController;
+use App\Http\Controllers\Admin\MosqueMaterialController;
+use App\Http\Controllers\Admin\MosquePartnerController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteSettingsController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\InterestController;
+use App\Http\Controllers\JoinController;
 use App\Http\Controllers\MatchPreferencesController;
 use App\Http\Controllers\MemberChoicesController;
 use App\Http\Controllers\MemberController;
@@ -32,6 +35,7 @@ Route::view('/success-stories', 'pages.success-stories')->name('success-stories'
 Route::view('/faqs', 'pages.faqs')->name('faqs');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
+Route::get('/join/{code}', JoinController::class)->name('join');
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 
@@ -93,6 +97,15 @@ Route::middleware(['auth', 'verified', 'permission:review profiles'])->prefix('a
     Route::get('/reviews', [ProfileReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/{profile}', [ProfileReviewController::class, 'show'])->name('reviews.show');
     Route::put('/reviews/{profile}', [ProfileReviewController::class, 'update'])->name('reviews.update');
+});
+
+Route::middleware(['auth', 'verified', 'permission:manage mosque partners'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/mosques', [MosquePartnerController::class, 'index'])->name('mosques.index');
+    Route::post('/mosques', [MosquePartnerController::class, 'store'])->name('mosques.store');
+    Route::put('/mosques/{mosque}', [MosquePartnerController::class, 'update'])->name('mosques.update');
+    Route::delete('/mosques/{mosque}', [MosquePartnerController::class, 'destroy'])->name('mosques.destroy');
+    Route::get('/mosques/{mosque}/poster', [MosqueMaterialController::class, 'poster'])->name('mosques.poster');
+    Route::get('/mosques/{mosque}/qr-code.{format}', [MosqueMaterialController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('mosques.qr-code');
 });
 
 Route::middleware(['auth', 'verified', 'permission:manage settings'])->prefix('admin')->name('admin.')->group(function () {

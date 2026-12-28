@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ProfileStatus;
+use App\Models\MosquePartner;
 use App\Models\Profile;
 use App\Models\Report;
 use App\Models\User;
@@ -92,6 +93,23 @@ class DemoMembersSeeder extends Seeder
         }
 
         $this->contacts();
+        $this->mosques();
+    }
+
+    /**
+     * One mosque that invites, one whose link is off, and members who came through the first.
+     */
+    private function mosques(): void
+    {
+        if (MosquePartner::exists()) {
+            return;
+        }
+
+        $inviting = MosquePartner::factory()->create(['name' => 'Demo Mosque Blackburn', 'city' => 'Blackburn']);
+        MosquePartner::factory()->switchedOff()->create(['name' => 'Demo Mosque Leeds', 'city' => 'Leeds']);
+
+        User::whereIn('email', ['aisha@example.com', 'yusuf@example.com', 'noor@example.com'])
+            ->update(['mosque_partner_id' => $inviting->id]);
     }
 
     /**

@@ -1,9 +1,11 @@
 // The header gets slimmer and lifts off the page after the first scroll.
 const header = document.querySelector('[data-site-header]');
-const markScrolled = () => header.toggleAttribute('data-scrolled', window.scrollY > 60);
+const markScrolled = () => header?.toggleAttribute('data-scrolled', window.scrollY > 60);
 
 window.addEventListener('scroll', markScrolled, { passive: true });
 markScrolled();
+
+document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 
 // The menu under the member's own photo.
 document.querySelectorAll('[data-user-menu]').forEach((menu) => {

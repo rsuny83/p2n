@@ -44,6 +44,7 @@ export default function Show({ profile, answers, photos }) {
                     <h1>{profile.name}</h1>
                     <p className="mt-1">
                         {profile.age} years, {profile.city}. Email {profile.emailVerified ? 'confirmed' : 'not confirmed yet'}. Sent {profile.submittedAt}.
+                        {profile.joinedThrough && ` Joined through ${profile.joinedThrough}.`}
                     </p>
                 </>
             }

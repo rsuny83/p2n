@@ -12,7 +12,7 @@ import GuestLayout from '@/Layouts/GuestLayout';
 import { ageOn } from '@/ageOn';
 import { signUpSteps } from '@/signUpSteps';
 import { useShowFirstError } from '@/useShowFirstError';
-import { ArrowRightIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, BuildingLibraryIcon, MapPinIcon, UserIcon } from '@heroicons/react/24/outline';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -22,7 +22,7 @@ const firstStep = {
     city: 'Please choose the town or city you live in.',
 };
 
-export default function Register({ genders, cities, minimumAge, maximumAge }) {
+export default function Register({ genders, cities, minimumAge, maximumAge, invitedBy }) {
     const [step, setStep] = useState('you');
     const { data, setData, post, processing, errors, setError, clearErrors, reset } = useForm({
         gender: '',
@@ -92,6 +92,15 @@ export default function Register({ genders, cities, minimumAge, maximumAge }) {
             <Head title="Create your profile" />
 
             <form onSubmit={submit} className="grid gap-6" noValidate>
+                {invitedBy && (
+                    <p className="flex items-center gap-4 rounded-control bg-surface-alt p-4">
+                        <BuildingLibraryIcon className="size-7 shrink-0 text-accent-dark" aria-hidden="true" />
+                        <span>
+                            <strong className="block">You were invited by {invitedBy}</strong>
+                            <span className="text-sm">We note which mosque introduced you. The mosque cannot see your profile.</span>
+                        </span>
+                    </p>
+                )}
                 {step === 'you' ? (
                     <>
                         <AnswerMeter answered={answered} total={3} />

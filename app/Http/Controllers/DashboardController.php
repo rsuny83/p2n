@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\IdentityStatus;
 use App\Enums\InterestStatus;
 use App\Enums\PhotoStatus;
 use App\Enums\ProfileStatus;
+use App\Models\MosquePartner;
 use App\Models\Profile;
+use App\Models\Report;
 use App\Models\User;
 use App\Services\Connections;
 use App\Services\Conversations;
@@ -14,6 +17,7 @@ use App\Settings\MembershipSettings;
 use App\Settings\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -23,6 +27,8 @@ class DashboardController extends Controller
     private const int ShownMatches = 6;
 
     private const int ShownContacts = 3;
+
+    private const int ShownReviews = 6;
 
     private const int ChartDays = 14;
 
@@ -106,29 +112,101 @@ class DashboardController extends Controller
 
     private function forStaff(User $user): Response
     {
-        $mayModeratePhotos = $user->can('moderate photos');
-
         return Inertia::render('Admin/Dashboard', [
+            'status' => session('status'),
             'firstName' => $user->firstName(),
-            'counts' => [
+            'counts' => fn (): array => [
                 'waiting' => Profile::waitingForReview()->count(),
                 'approved' => Profile::where('status', ProfileStatus::Approved)->count(),
                 'unfinished' => Profile::where('status', ProfileStatus::Draft)->count(),
                 'newPhotos' => Media::where('collection_name', Profile::Photos)
                     ->where('custom_properties->status', PhotoStatus::Pending->value)->count(),
             ],
-            'queue' => Profile::waitingForReview()->with(['user', 'media'])->oldest('submitted_at')->oldest('id')->limit(4)->get()
-                ->map(fn (Profile $profile): array => [
-                    'id' => $profile->id,
-                    'name' => $profile->user->name,
-                    'gender' => $profile->gender,
-                    'age' => $profile->date_of_birth->age,
-                    'city' => $profile->city,
-                    'submittedAt' => $profile->submitted_at?->diffForHumans(),
-                    'photoUrl' => $mayModeratePhotos ? $profile->ownPhotoUrl() : null,
-                ]),
+            'queue' => fn (): Collection => $this->queue($user),
+            'reports' => fn (): Collection => $user->can('manage reports') ? $this->openReports() : collect(),
+            'newest' => fn (): Collection => $user->can('manage members')
+                ? Profile::with(['user', 'media'])->latest('id')->limit(4)->get()->map(fn (Profile $profile): array => [
+                    ...$this->person($user, $profile),
+                    'email' => $profile->user->email,
+                    'status' => $profile->status,
+                    'joinedAt' => $profile->created_at->diffForHumans(),
+                ])
+                : collect(),
+            'mosques' => $user->can('manage mosque partners')
+                ? MosquePartner::has('members')->withCount('members')->orderByDesc('members_count')->orderBy('name')->limit(5)->get()
+                    ->map(fn (MosquePartner $mosque): array => ['id' => $mosque->id, 'name' => $mosque->name, 'city' => $mosque->city, 'joined' => $mosque->members_count])
+                : [],
             'signUps' => $this->signUpsPerDay(),
         ]);
+    }
+
+    /**
+     * The profiles that wait longest, with what the team has to look at.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function queue(User $user): Collection
+    {
+        return Profile::waitingForReview()->with(['user.mosquePartner', 'media', 'identityCheck'])->oldest('submitted_at')->oldest('id')->limit(self::ShownReviews)->get()
+            ->map(function (Profile $profile) use ($user): array {
+                $newPhotos = $profile->getMedia(Profile::Photos, ['status' => PhotoStatus::Pending->value]);
+                $mayModeratePhotos = $user->can('moderate photos');
+                $identity = $profile->identityCheck?->status;
+
+                return [
+                    ...$this->person($user, $profile),
+                    'version' => $profile->updated_at->getTimestamp(),
+                    'occupation' => $profile->occupation,
+                    'submittedAt' => $profile->submitted_at?->diffForHumans(),
+                    'aboutMe' => $profile->about_me,
+                    'lookingFor' => $profile->looking_for,
+                    'tasks' => array_values(array_filter([
+                        $newPhotos->isEmpty() ? null : $newPhotos->count().' new '.Str::plural('photo', $newPhotos->count()),
+                        match (true) {
+                            $identity === IdentityStatus::Waiting => 'Identity check to look at',
+                            $profile->needsIdentityCheck() => 'No identity check yet',
+                            default => null,
+                        },
+                        $profile->user->mosquePartner === null ? null : "Through {$profile->user->mosquePartner->name}",
+                    ])),
+                    'isNew' => $profile->status === ProfileStatus::Pending,
+                    'newPhotos' => $mayModeratePhotos ? $newPhotos->map(fn (Media $photo): array => [
+                        'id' => $photo->uuid,
+                        'url' => route('photos.show', [$photo->uuid, 'card']),
+                        'largeUrl' => route('photos.show', [$photo->uuid, 'large']),
+                    ])->values() : [],
+                    // The identity picture needs a closer look on the review page.
+                    'mayApprove' => ($newPhotos->isEmpty() || $mayModeratePhotos) && $identity !== IdentityStatus::Waiting && ! $profile->needsIdentityCheck(),
+                ];
+            });
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function openReports(): Collection
+    {
+        return Report::whereNull('handled_at')->with('reported')->oldest('id')->limit(self::ShownContacts)->get()->map(fn (Report $report): array => [
+            'id' => $report->id,
+            'reason' => config("profile.report_reasons.{$report->reason}", $report->reason),
+            'member' => $report->reported->name,
+            'sentAt' => $report->created_at->diffForHumans(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function person(User $viewer, Profile $profile): array
+    {
+        return [
+            'id' => $profile->id,
+            'name' => $profile->user->name,
+            'gender' => $profile->gender,
+            'age' => $profile->date_of_birth->age,
+            'city' => $profile->city,
+            'photoUrl' => $viewer->can('moderate photos') ? $profile->ownPhotoUrl() : null,
+        ];
     }
 
     /**

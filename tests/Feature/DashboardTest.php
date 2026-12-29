@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ProfileStatus;
 use App\Models\Profile;
+use App\Models\Report;
 use App\Models\User;
 use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +86,24 @@ class DashboardTest extends TestCase
             ->where('queue.0.id', $waiting->id)
             ->has('signUps', 14)
             ->where('signUps.13.count', 3));
+    }
+
+    public function test_staff_approve_from_the_dashboard_only_when_nothing_else_needs_a_look(): void
+    {
+        $profile = Profile::factory()->create();
+        $report = Report::create(['reporter_id' => User::factory()->create()->id, 'reported_id' => $profile->user_id, 'reason' => 'fake']);
+        $this->actingAs(User::factory()->create()->assignRole('admin'));
+
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('queue.0.mayApprove', false)->where('queue.0.tasks', ['No identity check yet'])
+            ->where('reports.0.id', $report->id)->where('newest.0.id', $profile->id));
+
+        app(SiteSettings::class)->fill(['require_identity_check' => false])->save();
+        $this->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('queue.0.mayApprove', true)->where('queue.0.tasks', []));
+
+        $this->from(route('dashboard'))->put(route('admin.reviews.update', $profile), ['version' => $profile->fresh()->updated_at->getTimestamp(), 'decision' => 'approved', 'photos' => [], 'stays' => true])
+            ->assertRedirect(route('dashboard'));
+        $this->assertSame(ProfileStatus::Approved, $profile->fresh()->status);
     }
 
     public function test_a_user_without_profile_or_role_still_gets_a_dashboard(): void

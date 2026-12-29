@@ -133,7 +133,7 @@ class ProfileReviewController extends Controller
             }
         }
 
-        return to_route('admin.reviews.index')->with('status', $message);
+        return ($request->boolean('stays') ? back() : to_route('admin.reviews.index'))->with('status', $message);
     }
 
     /**

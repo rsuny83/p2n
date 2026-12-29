@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Page;
 use App\Models\SuccessStory;
 use App\Models\User;
+use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,7 @@ class ContentTest extends TestCase
 
     public function test_a_legal_text_goes_online_without_any_html(): void
     {
+        app(SiteSettings::class)->fill(['allow_search_engines' => true])->save();
         $this->get(route('terms'))->assertSee('This page is being prepared.')->assertSee('noindex');
         $this->actingAsAdmin();
 

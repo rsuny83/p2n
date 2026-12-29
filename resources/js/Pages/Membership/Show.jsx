@@ -238,6 +238,12 @@ export default function Show({ isOpen, isApproved, current: membership, offers, 
                                         </div>
                                         <button className="btn-outline">Use code</button>
                                     </form>
+                                    {code.typed && !code.problem && discount && (
+                                        <p role="status" className="mt-2 flex items-center gap-2 text-sm font-semibold text-primary">
+                                            <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+                                            This code works: {discount.percent}% off your first payment.
+                                        </p>
+                                    )}
                                     {code.problem && (
                                         <p id="code-problem" role="alert" className="mt-2 text-sm text-danger">
                                             {code.problem}

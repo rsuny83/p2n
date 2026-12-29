@@ -86,7 +86,7 @@ export default function SafetyMenu({ member, reasons, isMutual = false, classNam
             </Sheet>
 
             <Sheet open={open === 'block'} onClose={close} icon={NoSymbolIcon} title={`Block ${firstName}?`}>
-                <p className="mt-3">You no longer find each other, and you cannot write to each other. {firstName} gets no message about it. You can undo this in your settings.</p>
+                <p className="mt-3">You no longer find each other, and you cannot write to each other. {firstName} gets no message about it. {isMutual && 'Your contact ends, also if you unblock them later.'} You can unblock them in your settings.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                     <button type="button" onClick={() => router.post(route('blocks.store', id))} className="lift btn-primary">
                         Block {firstName}

@@ -1,6 +1,7 @@
 import Art from '@/Components/Art';
 import Pagination from '@/Components/Pagination';
 import ProfileArch from '@/Components/ProfileArch';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ChevronRightIcon, ClipboardDocumentCheckIcon } from '@heroicons/react/24/outline';
 import { Head, Link } from '@inertiajs/react';
@@ -29,12 +30,6 @@ export default function Index({ filter, search, counts, profiles, status }) {
             <Head title="Reviews" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 <nav aria-label="Filter reviews" className="flex flex-wrap gap-x-7 gap-y-2 border-b border-line">
                     {Object.entries(filters).map(([key, label]) => (
                         <Link
@@ -87,6 +82,7 @@ export default function Index({ filter, search, counts, profiles, status }) {
 
                 <Pagination paginator={profiles} />
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

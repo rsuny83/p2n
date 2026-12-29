@@ -6,6 +6,7 @@ import ProfileHero from '@/Components/ProfileHero';
 import SafetyMenu from '@/Components/SafetyMenu';
 import SaveButton from '@/Components/SaveButton';
 import ScoreRing from '@/Components/ScoreRing';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ArrowLeftIcon, CheckBadgeIcon } from '@heroicons/react/24/outline';
 import { LockClosedIcon } from '@heroicons/react/24/solid';
@@ -27,12 +28,6 @@ export default function Show({ member, answers, reasons, theirFit, reportReasons
             <Head title={member.firstName} />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 <Link href={`${route('members.index')}${sessionStorage.getItem('last-search') ?? ''}`} className="flex w-fit items-center gap-2 font-semibold text-primary">
                     <ArrowLeftIcon className="size-4" aria-hidden="true" />
                     <span className="link-underline">Back to the search</span>
@@ -73,6 +68,7 @@ export default function Show({ member, answers, reasons, theirFit, reportReasons
 
                 <ProfileFacts aboutTitle={`About ${member.firstName}`} aboutMe={member.aboutMe} lookingFor={member.lookingFor} answers={answers} />
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

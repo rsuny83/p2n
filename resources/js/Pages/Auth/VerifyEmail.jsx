@@ -20,6 +20,10 @@ export default function VerifyEmail({ status, isRequired }) {
             <p className="mb-5 leading-relaxed">
                 We sent a link to <strong className="break-words">{auth.user.email}</strong>. Open it to confirm your address.
                 Nothing there? Check your spam folder, or ask for a new link.
+                Is the address wrong?{' '}
+                <Link href={route('profile.edit')} className="link-underline text-primary">
+                    Change it in your settings
+                </Link>
             </p>
 
             {status === 'verification-link-sent' && (

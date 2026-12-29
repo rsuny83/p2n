@@ -140,6 +140,24 @@ class ContactTest extends TestCase
         $this->as($this->member('Zayd Demo', 'male'))->get(route('messages.show', $this->bride))->assertNotFound();
     }
 
+    public function test_nobody_is_told_about_a_message_in_the_chat_they_have_open(): void
+    {
+        $this->connect();
+        $write = fn () => $this->as($this->groom)->post(route('messages.store', $this->bride), ['body' => 'Salam']);
+        $told = fn (): int => Notification::sent($this->bride->user, MemberActivity::class)->count();
+        $write();
+        $this->assertSame(1, $told());
+
+        $this->as($this->bride)->get(route('messages.show', $this->groom));
+        $write();
+        $this->assertSame(1, $told());
+
+        $this->as($this->bride)->get(route('messages.show', $this->groom));
+        $this->travel(1)->minutes();
+        $write();
+        $this->assertSame(2, $told());
+    }
+
     public function test_conversations_list_the_latest_first_and_people_without_messages_last(): void
     {
         $this->connect();

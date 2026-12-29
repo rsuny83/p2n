@@ -78,7 +78,10 @@ function PackageForm({ plan, period, data, errors, onPrice, onChange, onHighligh
 export default function MembershipSettings({ settings, periods, saved, webhookUrl, status }) {
     const { data, setData, put, processing, errors, isDirty } = useForm({ ...settings, ...noKeys });
     useShowFirstError(errors);
-    const testPaymentError = usePage().props.errors.test_payment;
+    const pageErrors = usePage().props.errors;
+
+    // The answer of a test payment does not belong to the form.
+    useShowFirstError(pageErrors);
     const isTest = data.stripe_mode === 'test';
 
     const save = (event) => {
@@ -181,8 +184,8 @@ export default function MembershipSettings({ settings, periods, saved, webhookUr
                             <p className="mt-3 leading-relaxed">
                                 Pay with card number <span className="font-semibold whitespace-nowrap select-all">4242 4242 4242 4242</span>, any future date and any three digits.
                             </p>
-                            <InputError message={testPaymentError} className="mt-3" />
-                            <button type="button" className="btn-outline mt-4" disabled={!saved.test_secret || isDirty || processing} onClick={() => router.post(route('admin.test-payment.store'))}>
+                            <InputError message={pageErrors.test_payment} className="mt-3" />
+                            <button type="button" className="btn-outline mt-4" disabled={!saved.test_secret || isDirty || processing} onClick={() => router.post(route('admin.test-payment.store'), {}, { preserveScroll: true })}>
                                 Try a test payment
                             </button>
                             {(!saved.test_secret || isDirty) && (

@@ -1,9 +1,10 @@
 import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
+import Sheet from '@/Components/Sheet';
 import TextInput from '@/Components/TextInput';
+import { TrashIcon } from '@heroicons/react/24/outline';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
@@ -62,13 +63,9 @@ export default function DeleteUserForm({ className = '' }) {
                 Delete my account
             </DangerButton>
 
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-xl font-semibold text-primary">
-                        Are you sure you want to delete your account?
-                    </h2>
-
-                    <p className="mt-1 text-sm text-ink/70">
+            <Sheet open={confirmingUserDeletion} onClose={closeModal} icon={TrashIcon} title="Are you sure you want to delete your account?">
+                <form onSubmit={deleteUser}>
+                    <p className="mt-3">
                         Everything is removed for good. Enter your password to
                         confirm.
                     </p>
@@ -110,7 +107,7 @@ export default function DeleteUserForm({ className = '' }) {
                         </DangerButton>
                     </div>
                 </form>
-            </Modal>
+            </Sheet>
         </section>
     );
 }

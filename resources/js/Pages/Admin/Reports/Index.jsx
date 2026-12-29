@@ -1,6 +1,7 @@
 import Art from '@/Components/Art';
 import EmptyState from '@/Components/EmptyState';
 import Pagination from '@/Components/Pagination';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { CheckCircleIcon, FlagIcon, InboxIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -74,11 +75,6 @@ export default function Index({ show, totals, reports, status }) {
             <Head title="Reports" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
                 <nav aria-label="Filter reports" className="flex gap-2">
                     {[
                         ['open', 'Open', InboxIcon],
@@ -103,6 +99,7 @@ export default function Index({ show, totals, reports, status }) {
                 </ul>
                 <Pagination paginator={reports} />
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

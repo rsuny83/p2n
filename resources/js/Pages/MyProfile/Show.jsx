@@ -3,6 +3,7 @@ import ProfileArch from '@/Components/ProfileArch';
 import ProfileFacts from '@/Components/ProfileFacts';
 import ProfileHero from '@/Components/ProfileHero';
 import ScoreRing from '@/Components/ScoreRing';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { Head, Link } from '@inertiajs/react';
@@ -21,12 +22,6 @@ export default function Show({ profile, photos, answers, strength, status }) {
             <Head title="My profile" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 {profile.rejectionReason && (
                     <p className="notice">
                         <strong className="block">Note from our team</strong>
@@ -84,6 +79,7 @@ export default function Show({ profile, photos, answers, strength, status }) {
                     note={answers['Status in the UK'] && 'Only our team sees your status in the UK. Other members do not.'}
                 />
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

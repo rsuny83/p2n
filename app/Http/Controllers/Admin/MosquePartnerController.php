@@ -25,7 +25,7 @@ class MosquePartnerController extends Controller
                 'members as paid_members_count' => fn (Builder $members) => $members
                     ->whereHas('subscriptions', fn (Builder $subscriptions) => $subscriptions->started()),
             ])
-                ->orderByDesc('is_active')->orderBy('name')
+                ->orderBy('name')
                 ->paginate(12)
                 ->through(fn (MosquePartner $mosque): array => [
                     ...$mosque->only('id', 'name', 'city', 'contact_name', 'contact_email', 'is_active'),

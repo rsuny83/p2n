@@ -72,7 +72,7 @@ class InterestController extends Controller
                     $today = "interests:{$user->id}:".today()->toDateString();
 
                     if (RateLimiter::tooManyAttempts($today, $this->site->interests_per_day)) {
-                        return "You can show interest in {$this->site->interests_per_day} people a day. Please come back tomorrow, insha’Allah.";
+                        return 'You can show interest in '.trans_choice('{1} one person|[2,*] :count people', $this->site->interests_per_day).' a day. Please come back tomorrow, insha’Allah.';
                     }
 
                     RateLimiter::hit($today, 86400);

@@ -8,6 +8,7 @@ import Pagination from '@/Components/Pagination';
 import PrimaryButton from '@/Components/PrimaryButton';
 import RangeField from '@/Components/RangeField';
 import SelectInput from '@/Components/SelectInput';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { AdjustmentsHorizontalIcon, ArrowsUpDownIcon, CakeIcon, MagnifyingGlassIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/24/outline';
@@ -93,11 +94,6 @@ export default function Index({ status, members, filters: initialFilters, sort: 
             <Head title="Find a match" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
                 <div className={`panel grid items-end gap-5 sm:grid-cols-2 ${isLimited ? 'xl:grid-cols-[1.3fr_1.2fr_auto]' : 'xl:grid-cols-[1.3fr_1.2fr_1fr_auto]'}`}>
                     <RangeField
                         label="Aged between"
@@ -238,6 +234,7 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                     </div>
                 </DialogPanel>
             </Dialog>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

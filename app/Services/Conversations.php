@@ -109,7 +109,7 @@ class Conversations
     }
 
     /**
-     * Send a message. Returns whether the other person had read everything before it.
+     * Send a message. Returns whether the other person should hear of it: not while they have the chat open, and once for a row of messages.
      */
     public function send(Profile $partner, string $body): bool
     {
@@ -117,11 +117,13 @@ class Conversations
             ->addParticipant([$this->viewer->id, $partner->user_id]);
 
         $hadReadAll = Message::unreadForUser($partner->user_id)->where('thread_id', $thread->id)->doesntExist();
+        // An open chat asks for news every five seconds, and marks what is there as read.
+        $hasChatOpen = $thread->participants()->where('user_id', $partner->user_id)->where('last_read', '>', now()->subSeconds(15))->exists();
 
         $thread->messages()->create(['user_id' => $this->viewer->id, 'body' => $body]);
         $thread->markAsRead($this->viewer->id);
 
-        return $hadReadAll;
+        return $hadReadAll && ! $hasChatOpen;
     }
 
     public function unreadCount(): int

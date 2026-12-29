@@ -3,6 +3,7 @@ import EmptyState from '@/Components/EmptyState';
 import InterestButton from '@/Components/InterestButton';
 import MemberCard from '@/Components/MemberCard';
 import Pagination from '@/Components/Pagination';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { BookmarkIcon, ChatBubbleLeftRightIcon, HeartIcon, InboxArrowDownIcon, PaperAirplaneIcon, XCircleIcon } from '@heroicons/react/24/outline';
 import { Head, Link } from '@inertiajs/react';
@@ -33,12 +34,6 @@ export default function Index({ tab, totals, members, pages, page, status }) {
             <Head title="Interests" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 <nav aria-label="Interests" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
                     {Object.entries(tabs)
                         .filter(([key]) => key !== 'declined' || totals.declined > 0 || tab === 'declined')
@@ -83,6 +78,7 @@ export default function Index({ tab, totals, members, pages, page, status }) {
                     }}
                 />
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

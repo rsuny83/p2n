@@ -56,7 +56,7 @@ class MessageController extends Controller
         [$conversations, $partner] = $this->open($request, $profile);
         $user = $request->user();
 
-        $hadReadAll = (new Connections($user))->change($partner, function (Connections $connections) use ($conversations, $partner, $body): bool {
+        $isNews = (new Connections($user))->change($partner, function (Connections $connections) use ($conversations, $partner, $body): bool {
             abort_unless($connections->statusWith($partner) === InterestStatus::Mutual, 404);
 
             if (! $conversations->mayWriteTo($partner)) {
@@ -66,8 +66,7 @@ class MessageController extends Controller
             return $conversations->send($partner, $body);
         });
 
-        // One notice for a row of messages, not one for each.
-        if ($hadReadAll) {
+        if ($isNews) {
             $partner->user->notifyLater(MemberActivity::messageReceived($user, $user->profile)->emailOnlyIf($site->email_messages && $partner->email_messages));
         }
 

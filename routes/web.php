@@ -10,10 +10,12 @@ use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\MembershipSettingsController;
 use App\Http\Controllers\Admin\MosquePartnerController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaperRegistrationController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteSettingsController;
+use App\Http\Controllers\Admin\SuccessStoryController;
 use App\Http\Controllers\Admin\TestPaymentController;
 use App\Http\Controllers\BillingPortalController;
 use App\Http\Controllers\BlockController;
@@ -36,6 +38,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchPreviewController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SuggestionController;
+use App\Models\Page;
 use App\Models\Profile;
 use Illuminate\Support\Facades\Route;
 
@@ -49,8 +52,8 @@ Route::view('/faqs', 'pages.faqs')->name('faqs');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 Route::get('/join/{code}', JoinController::class)->name('join');
-Route::view('/terms', 'pages.terms')->name('terms');
-Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/terms', 'pages.legal')->name('terms');
+Route::view('/privacy', 'pages.legal')->name('privacy');
 
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
@@ -156,6 +159,17 @@ Route::middleware(['auth', 'verified', 'permission:manage membership plan'])->pr
     Route::post('/discount-codes', [DiscountCodeController::class, 'store'])->name('discount-codes.store');
     Route::put('/discount-codes/{code}', [DiscountCodeController::class, 'update'])->name('discount-codes.update');
     Route::delete('/discount-codes/{code}', [DiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'permission:manage content'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/content', [PageController::class, 'index'])->name('content.index');
+    Route::get('/content/{page}', [PageController::class, 'edit'])->whereIn('page', array_keys(Page::Titles))->name('content.edit');
+    Route::put('/content/{page}', [PageController::class, 'update'])->whereIn('page', array_keys(Page::Titles))->name('content.update');
+
+    // With POST, because PHP reads uploads only there.
+    Route::post('/stories', [SuccessStoryController::class, 'store'])->name('stories.store');
+    Route::post('/stories/{story}', [SuccessStoryController::class, 'update'])->name('stories.update');
+    Route::delete('/stories/{story}', [SuccessStoryController::class, 'destroy'])->name('stories.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'permission:manage settings'])->prefix('admin')->name('admin.')->group(function () {

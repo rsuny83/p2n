@@ -27,6 +27,9 @@
         ],
     ];
 
+    $icons = ['Joining' => 'user-plus', 'Privacy' => 'lock-closed', 'Matches and messages' => 'chat-bubble-left-right', 'Membership' => 'sparkles', 'Safety' => 'shield-check'];
+    $columns = [['Joining', 'Privacy'], ['Matches and messages', 'Membership'], ['Safety']];
+
     $structuredData = [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
@@ -38,23 +41,43 @@
     ];
 @endphp
 <x-public-layout title="FAQs" description="Answers about profiles, photo privacy, messaging and safety.">
-    <x-page-hero title="Questions, answered plainly" icon="question-mark-circle">Can't find yours? <a class="link-underline" href="{{ route('contact') }}">Ask us</a>.</x-page-hero>
-    <div class="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[15rem_1fr] lg:py-28">
-        <nav aria-label="Question topics" class="flex flex-wrap gap-2 self-start lg:sticky lg:top-28 lg:grid">
-            @foreach (array_keys($groups) as $group)
-                <a href="#{{ Str::slug($group) }}" class="rounded-control border border-ink/15 px-5 py-2.5 font-medium transition hover:border-primary hover:bg-primary hover:text-surface">{{ $group }}</a>
-            @endforeach
-        </nav>
-        <div class="grid gap-16">
-            @foreach ($groups as $group => $questions)
-                <section id="{{ Str::slug($group) }}" class="scroll-mt-28">
-                    <h2 class="section-title mb-4 text-primary">{{ $group }}</h2>
-                    @foreach ($questions as $question => $answer)
-                        <x-faq-item :question="$question">{{ $answer }}</x-faq-item>
-                    @endforeach
-                </section>
-            @endforeach
-        </div>
+    <x-page-hero title="Questions, answered plainly">
+        Pick a question, or search for a word.
+        <x-slot:aside>
+            <div data-faq-search hidden class="rise rise-late">
+                <label for="faq-search" class="sr-only">Search the questions</label>
+                <div class="control">
+                    <x-heroicon-o-magnifying-glass class="control-icon" />
+                    <input id="faq-search" type="search" placeholder="For example, photos or cancel" autocomplete="off" class="control-input">
+                </div>
+                <p role="status" class="mt-2 min-h-5 text-sm text-surface/85"></p>
+            </div>
+        </x-slot:aside>
+    </x-page-hero>
+    <div data-faq class="mx-auto grid max-w-6xl items-start gap-5 px-5 py-10 md:grid-cols-2 lg:grid-cols-3 lg:py-14">
+        @foreach ($columns as $column)
+            <div @class(['grid gap-5', 'md:max-lg:col-span-2 md:max-lg:grid-cols-2' => $loop->last])>
+                @foreach ($column as $group)
+                    <section id="{{ Str::slug($group) }}" class="scroll-mt-28 self-start rounded-card border border-line bg-panel px-5 pt-4 pb-1.5 shadow-box">
+                        <h2 class="flex items-center gap-2.5 pb-2 text-lg font-semibold text-primary">
+                            <span class="grid size-8 place-items-center rounded-control bg-surface-alt text-accent-dark"><x-dynamic-component :component="'heroicon-o-'.$icons[$group]" class="size-4.5" /></span>
+                            {{ $group }}
+                        </h2>
+                        @foreach ($groups[$group] as $question => $answer)
+                            <x-faq-item :question="$question">{{ $answer }}</x-faq-item>
+                        @endforeach
+                    </section>
+                @endforeach
+                @if ($loop->last)
+                    <aside class="relative isolate self-start overflow-hidden rounded-card bg-primary-dark p-5 text-surface shadow-box">
+                        <x-pattern class="absolute inset-0 -z-10 size-full text-accent/12" />
+                        <h2 class="text-lg font-semibold">Can't find your question?</h2>
+                        <p class="mt-1 leading-relaxed text-surface/85">Write to us and a person will answer.</p>
+                        <a href="{{ route('contact') }}" class="lift btn-accent mt-4"><x-heroicon-o-envelope class="size-5" /> Ask us</a>
+                    </aside>
+                @endif
+            </div>
+        @endforeach
     </div>
     <script type="application/ld+json">{!! json_encode($structuredData, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) !!}</script>
 </x-public-layout>

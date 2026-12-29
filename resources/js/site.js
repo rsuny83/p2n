@@ -81,6 +81,35 @@ if (bannerPhotos.length > 1) {
     }, 6000);
 }
 
+// Questions: typing shows only the ones that have every word, already opened.
+document.querySelectorAll('[data-faq-search]').forEach((search) => {
+    const input = search.querySelector('input');
+    const status = search.querySelector('[role="status"]');
+    const questions = [...document.querySelectorAll('[data-faq] details')];
+    search.hidden = false;
+
+    input.addEventListener('input', () => {
+        const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const isSearching = words.length > 0;
+
+        questions.forEach((question) => {
+            const text = question.textContent.toLowerCase();
+            question.hidden = !words.every((word) => text.includes(word));
+            question.open = isSearching && !question.hidden;
+        });
+
+        document.querySelectorAll('[data-faq] section').forEach((group) => {
+            group.hidden = !group.querySelector('details:not([hidden])');
+        });
+        document.querySelectorAll('[data-faq] > div').forEach((column) => {
+            column.hidden = !column.querySelector('aside, section:not([hidden])');
+        });
+
+        const found = questions.filter((question) => !question.hidden).length;
+        status.textContent = !isSearching ? '' : found === 0 ? 'Nothing found. Try another word, or ask us.' : `${found} ${found === 1 ? 'answer' : 'answers'} found`;
+    });
+});
+
 // Dropdowns. The native select keeps working until (or without) this script.
 const selects = document.querySelectorAll('select[data-select]');
 

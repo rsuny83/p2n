@@ -76,7 +76,7 @@ class MembershipController extends Controller
     {
         $user = $request->user();
         $answers = $request->validate([
-            'plan' => ['required', Rule::enum(MembershipPlan::class)],
+            'plan' => ['required', Rule::enum(MembershipPlan::class)->only(array_filter(MembershipPlan::cases(), $this->settings->isShown(...)))],
             'code' => ['nullable', 'string', 'max:30'],
         ]);
 

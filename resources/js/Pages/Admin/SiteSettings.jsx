@@ -7,12 +7,15 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import Section from '@/Components/Section';
 import SliderField from '@/Components/SliderField';
 import Toggle from '@/Components/Toggle';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useShowFirstError } from '@/useShowFirstError';
 import { AdjustmentsHorizontalIcon, HeartIcon, PhotoIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { Head, useForm } from '@inertiajs/react';
 
 export default function SiteSettings({ settings, factors, status }) {
     const { data, setData, put, processing, errors } = useForm(settings);
+    useShowFirstError(errors);
 
     const totalWeight = Object.values(data.match_weights).reduce((sum, weight) => sum + weight, 0);
     const shareOf = (factor) => (totalWeight ? `${Math.round((data.match_weights[factor] / totalWeight) * 100)}%` : '0%');
@@ -35,12 +38,6 @@ export default function SiteSettings({ settings, factors, status }) {
             <Head title="Site rules" />
 
             <form onSubmit={save} className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 <div className="page-columns">
                     <div className="page-stack">
                         <Section title="Search engines">
@@ -174,6 +171,7 @@ export default function SiteSettings({ settings, factors, status }) {
                     <PrimaryButton disabled={processing}>Save site rules</PrimaryButton>
                 </div>
             </form>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

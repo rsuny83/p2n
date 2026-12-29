@@ -6,6 +6,7 @@ use App\Models\DiscountCode;
 use App\Models\MosquePartner;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Memberships;
 use App\Settings\MembershipSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,34 @@ class MembershipSettingsTest extends TestCase
 
         $this->put(route('admin.membership-settings.update'), $this->settings(['is_required' => true]))->assertSessionHasNoErrors();
         $this->assertSame('sk_test_abc', app(MembershipSettings::class)->refresh()->test_secret);
+    }
+
+    public function test_the_packages_are_worded_hidden_and_highlighted_by_the_super_admin(): void
+    {
+        $this->actingAsSuperAdmin();
+        $plans = $this->settings()['plans'];
+        $plans['monthly'] = [...$plans['monthly'], 'name' => 'Barakah', 'badge' => 'New', 'features' => "Every filter\r\n\r\n  All matches "];
+        $plans['yearly']['is_shown'] = false;
+
+        $this->put(route('admin.membership-settings.update'), $this->settings(['plans' => $plans, 'highlighted_plan' => 'monthly', 'page_title' => 'Our packages', 'monthly_price' => '9.50']))->assertSessionHasNoErrors();
+
+        $offers = app(Memberships::class)->offers();
+        $this->assertSame(['monthly', 'half_yearly'], array_column($offers, 'plan'));
+        $this->assertSame(['Barakah', '£9.50', 'New', '', true], [$offers[0]['label'], $offers[0]['price'], $offers[0]['badge'], $offers[0]['tagline'], $offers[0]['isBest']]);
+        $this->assertSame(['Every filter', 'All matches'], $offers[0]['features']);
+        $this->get(route('pricing'))->assertSeeInOrder(['Our packages', 'Barakah', '£9.50', 'All matches'])->assertDontSee('£59.99');
+        $this->get(route('admin.membership-settings.edit'))->assertInertia(fn (AssertableInertia $page) => $page->where('settings.plans.monthly.features', "Every filter\nAll matches"));
+    }
+
+    public function test_packages_need_a_name_short_lists_and_at_least_one_on_the_page(): void
+    {
+        $this->actingAsSuperAdmin();
+        $save = fn (array $change) => $this->put(route('admin.membership-settings.update'), $this->settings(['plans' => array_map(fn (array $plan): array => [...$plan, ...$change], $this->settings()['plans'])]));
+
+        $save(['name' => ''])->assertSessionHasErrors('plans.monthly.name');
+        $save(['features' => str_repeat("One more\n", 9)])->assertSessionHasErrors('plans.monthly.features');
+        $save(['is_shown' => false])->assertSessionHasErrors('plans');
+        $this->put(route('admin.membership-settings.update'), $this->settings(['plans' => ['monthly' => 'x']]))->assertSessionHasErrors('plans');
     }
 
     public function test_payments_cannot_open_without_the_keys_of_the_chosen_mode(): void
@@ -172,7 +201,10 @@ class MembershipSettingsTest extends TestCase
     {
         return [
             'is_required' => false, 'monthly_price' => '7.99', 'half_yearly_price' => '39.99', 'yearly_price' => '59.99',
-            'mosque_discount' => 20, 'free_matches' => 2, 'stripe_mode' => 'test', ...$changes,
+            'mosque_discount' => 20, 'free_matches' => 2, 'stripe_mode' => 'test',
+            'highlighted_plan' => 'yearly', 'page_title' => 'One membership', 'page_intro' => null, 'page_note' => null, 'guest_button' => 'Join', 'free_features' => 'Your profile', 'full_features' => 'Write first',
+            'plans' => array_fill_keys(['monthly', 'half_yearly', 'yearly'], ['name' => 'Full', 'tagline' => null, 'badge' => null, 'features' => 'Write first', 'is_shown' => true]),
+            ...$changes,
         ];
     }
 

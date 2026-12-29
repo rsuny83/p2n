@@ -6,7 +6,7 @@ use App\Enums\MembershipPlan;
 use Spatie\LaravelSettings\Settings;
 
 /**
- * Prices, the mosque discount and the Stripe account. All prices are in pence.
+ * Prices and texts of the packages, the mosque discount and the Stripe account. All prices are in pence.
  */
 class MembershipSettings extends Settings
 {
@@ -20,6 +20,32 @@ class MembershipSettings extends Settings
     public int $half_yearly_price;
 
     public int $yearly_price;
+
+    /**
+     * What visitors read about each plan, by its value. The features are words only: every plan opens the same things.
+     * Each has: name, tagline, badge, features (a list) and is_shown.
+     */
+    public array $plans;
+
+    /**
+     * The plan that stands out.
+     */
+    public string $highlighted_plan;
+
+    public string $page_title;
+
+    public string $page_intro;
+
+    public string $page_note;
+
+    /**
+     * On the button that visitors without an account see.
+     */
+    public string $guest_button;
+
+    public array $free_features;
+
+    public array $full_features;
 
     /**
      * Percent off the first payment for members who joined through a mosque.
@@ -63,6 +89,11 @@ class MembershipSettings extends Settings
     public function priceOf(MembershipPlan $plan): int
     {
         return $this->{$plan->value.'_price'};
+    }
+
+    public function isShown(MembershipPlan $plan): bool
+    {
+        return $this->plans[$plan->value]['is_shown'];
     }
 
     /**

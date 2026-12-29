@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Settings\MembershipSettings;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -29,7 +30,13 @@ class MembershipSettingsController extends Controller
                 ...collect(MembershipPlan::cases())->mapWithKeys(fn (MembershipPlan $plan): array => [
                     "{$plan->value}_price" => number_format($settings->priceOf($plan) / 100, 2, '.', ''),
                 ]),
+                ...Arr::only($settings->toArray(), ['highlighted_plan', 'page_title', 'page_intro', 'page_note', 'guest_button']),
+                // The form shows a list as lines of text.
+                'free_features' => implode("\n", $settings->free_features),
+                'full_features' => implode("\n", $settings->full_features),
+                'plans' => collect($settings->plans)->map(fn (array $plan): array => [...$plan, 'features' => implode("\n", $plan['features'])]),
             ],
+            'periods' => collect(MembershipPlan::cases())->mapWithKeys(fn (MembershipPlan $plan): array => [$plan->value => $plan->period()]),
             'saved' => collect(MembershipSettings::encrypted())->mapWithKeys(fn (string $key): array => [$key => filled($settings->$key)]),
             'webhookUrl' => route('stripe.webhook'),
             'status' => session('status'),
@@ -54,7 +61,7 @@ class MembershipSettingsController extends Controller
         }
 
         $wasTest = $settings->isTest();
-        $settings->fill($request->safe()->only('is_required', 'mosque_discount', 'free_matches', 'stripe_mode'))->save();
+        $settings->fill($request->safe()->except([...MembershipSettings::encrypted(), 'monthly_price', 'half_yearly_price', 'yearly_price']))->save();
 
         if ($wasTest && ! $settings->isTest()) {
             $this->removeTestMemberships();

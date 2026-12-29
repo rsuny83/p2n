@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use App\Settings\MembershipSettings;
+
 /**
  * How long one payment lasts. Every plan has the same features.
  */
@@ -11,13 +13,12 @@ enum MembershipPlan: string
     case HalfYearly = 'half_yearly';
     case Yearly = 'yearly';
 
+    /**
+     * The name that the super admin gave it.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Monthly => 'Monthly',
-            self::HalfYearly => 'Six months',
-            self::Yearly => 'Yearly',
-        };
+        return app(MembershipSettings::class)->plans[$this->value]['name'];
     }
 
     public function months(): int

@@ -6,7 +6,9 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Section from '@/Components/Section';
 import SelectInput from '@/Components/SelectInput';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useShowFirstError } from '@/useShowFirstError';
 import {
     BuildingLibraryIcon, BuildingStorefrontIcon, ChatBubbleBottomCenterTextIcon, ChatBubbleLeftRightIcon, CheckBadgeIcon,
     EyeSlashIcon, HashtagIcon, HeartIcon, IdentificationIcon, LanguageIcon, MapPinIcon, MegaphoneIcon, ShieldCheckIcon,
@@ -83,14 +85,13 @@ export default function BrandSettings({
         new_banner_photos: [],
         removed_banner_photos: [],
     });
+    useShowFirstError(errors);
 
     const submit = (event) => {
         event.preventDefault();
         post(route('admin.brand-settings.update'), {
             forceFormData: true,
             preserveScroll: true,
-            // The colours and fonts live in the page head, so load it again.
-            onSuccess: () => window.location.reload(),
         });
     };
 
@@ -151,12 +152,6 @@ export default function BrandSettings({
             <Head title="Brand settings" />
 
             <form onSubmit={submit} className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
-
                 <div className="page-columns">
                     <div className="page-stack">
                         <Section title="Identity">
@@ -356,6 +351,7 @@ export default function BrandSettings({
                     <PrimaryButton disabled={processing}>Save changes</PrimaryButton>
                 </div>
             </form>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

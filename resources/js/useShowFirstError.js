@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 export function useShowFirstError(errors) {
     useEffect(() => {
         if (Object.keys(errors).length) {
-            document.querySelector('[id$="-error"]')?.parentElement.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            document.querySelector('[data-error]')?.parentElement.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
     }, [errors]);
 }

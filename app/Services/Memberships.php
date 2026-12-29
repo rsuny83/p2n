@@ -8,6 +8,7 @@ use App\Models\DiscountCode;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Settings\MembershipSettings;
+use Illuminate\Support\Arr;
 use Laravel\Cashier\Cashier;
 use Stripe\Exception\InvalidRequestException;
 
@@ -24,7 +25,7 @@ class Memberships
     }
 
     /**
-     * The plans with the price this member pays, first and later.
+     * The plans on sale, with the price this member pays, first and later.
      *
      * @return list<array<string, mixed>>
      */
@@ -32,20 +33,25 @@ class Memberships
     {
         $monthly = $this->settings->priceOf(MembershipPlan::Monthly);
 
-        return array_map(function (MembershipPlan $plan) use ($percentOff, $monthly): array {
+        // Nobody can save compared with a price that is not on sale.
+        $isComparable = $this->settings->isShown(MembershipPlan::Monthly);
+
+        return array_map(function (MembershipPlan $plan) use ($percentOff, $monthly, $isComparable): array {
             $price = $this->settings->priceOf($plan);
-            $saving = (int) floor(100 - $price / ($monthly * $plan->months()) * 100);
+            $saving = $isComparable ? (int) floor(100 - $price / ($monthly * $plan->months()) * 100) : 0;
 
             return [
                 'plan' => $plan->value,
                 'label' => $plan->label(),
+                ...Arr::only($this->settings->plans[$plan->value], ['tagline', 'badge', 'features']),
+                'isBest' => $this->settings->highlighted_plan === $plan->value,
                 'period' => $plan->period(),
                 'price' => self::pounds($price),
                 'firstPrice' => self::pounds((int) round($price * (100 - $percentOff) / 100)),
                 'perMonth' => $plan->months() === 1 ? null : self::pounds((int) round($price / $plan->months())),
                 'saving' => max(0, $saving),
             ];
-        }, MembershipPlan::cases());
+        }, array_values(array_filter(MembershipPlan::cases(), $this->settings->isShown(...))));
     }
 
     /**
@@ -202,7 +208,8 @@ class Memberships
     private function stripePrice(MembershipPlan $plan): string
     {
         $amount = $this->settings->priceOf($plan);
-        $key = "membership-{$plan->value}-{$amount}";
+        // The name is on the bill, so a new name is a new price too.
+        $key = "membership-{$plan->value}-{$amount}-".substr(md5($plan->label()), 0, 8);
         $prices = Cashier::stripe()->prices;
 
         return ($prices->all(['lookup_keys' => [$key], 'active' => true, 'limit' => 1])->data[0] ?? $prices->create([

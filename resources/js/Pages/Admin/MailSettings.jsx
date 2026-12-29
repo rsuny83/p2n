@@ -4,7 +4,9 @@ import Panel from '@/Components/Panel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Section from '@/Components/Section';
 import SelectInput from '@/Components/SelectInput';
+import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useShowFirstError } from '@/useShowFirstError';
 import { IdentificationIcon, InboxArrowDownIcon, PaperAirplaneIcon, ServerStackIcon, ShieldCheckIcon, UserIcon } from '@heroicons/react/24/outline';
 import { Head, useForm, usePage } from '@inertiajs/react';
 
@@ -15,6 +17,7 @@ export default function MailSettings({ settings, hasPassword, ports, status }) {
         password: '',
     });
     const test = useForm({ test_address: auth.user.email });
+    useShowFirstError(account.errors);
 
     const save = (event) => {
         event.preventDefault();
@@ -46,11 +49,6 @@ export default function MailSettings({ settings, hasPassword, ports, status }) {
             <Head title="Email settings" />
 
             <div className="page-body">
-                {status && (
-                    <p role="status" className="notice">
-                        {status}
-                    </p>
-                )}
                 {!settings.host && (
                     <p className="rounded-control border border-danger/25 bg-danger/5 p-4">No mail server is saved here yet, so members may not receive any emails.</p>
                 )}
@@ -137,6 +135,7 @@ export default function MailSettings({ settings, hasPassword, ports, status }) {
                     </Panel>
                 </div>
             </div>
+            <Toast message={status} />
         </AuthenticatedLayout>
     );
 }

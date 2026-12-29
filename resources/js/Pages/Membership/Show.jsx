@@ -5,7 +5,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import Sheet from '@/Components/Sheet';
 import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowUturnLeftIcon, CheckIcon, CreditCardIcon, GiftIcon, LockClosedIcon, MinusIcon, SparklesIcon, TicketIcon } from '@heroicons/react/24/outline';
+import { ArrowUturnLeftIcon, CheckCircleIcon, CheckIcon, CreditCardIcon, GiftIcon, LockClosedIcon, MinusIcon, SparklesIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -67,34 +67,50 @@ function Comparison({ freeMatches }) {
     );
 }
 
-function Offer({ offer, isBest, busy, disabled, onChoose }) {
-    const { label, period, price, firstPrice, perMonth, saving } = offer;
+function Offer({ offer, busy, disabled, onChoose }) {
+    const { label, tagline, badge, features, isBest, period, price, firstPrice, perMonth, saving } = offer;
     const isReduced = firstPrice !== price;
 
     return (
-        <li className={`panel relative flex flex-col ${isBest ? 'border-accent ring-1 ring-accent' : ''}`}>
-            <div className="flex min-h-7 items-center justify-between gap-3">
-                <h2 className="text-xl font-semibold text-primary">{label}</h2>
-                {saving > 0 && <span className="rounded-full bg-accent/25 px-3 py-1 text-sm font-semibold">Save {saving}%</span>}
+        <li className="plan" data-best={isBest || undefined}>
+            {isBest && <span className="lattice absolute inset-0 -z-10 rounded-card text-accent/12" aria-hidden="true" />}
+            {badge && <p className="plan-badge">{badge}</p>}
+            <div className="flex min-h-8 items-start justify-between gap-3">
+                <h2 className="plan-name">{label}</h2>
+                {saving > 0 && <span className="plan-saving">Save {saving}%</span>}
             </div>
-            <p className="mt-4 flex items-baseline gap-2.5">
-                <strong className="font-display text-4xl font-semibold text-primary">{firstPrice}</strong>
+            <p className="mt-2 leading-relaxed opacity-80 md:min-h-13">{tagline}</p>
+            <p className="mt-6 flex flex-wrap items-baseline gap-2.5">
+                <strong className="plan-price">{firstPrice}</strong>
                 {isReduced && (
-                    <s className="text-lg text-ink/60">
+                    <s className="text-lg opacity-70">
                         <span className="sr-only">instead of </span>
                         {price}
                     </s>
                 )}
             </p>
-            <p className="mt-1">{isReduced ? `for the first ${period}` : `every ${period}`}</p>
-            <p className="mt-3 mb-5 text-sm text-ink/75">
-                {isReduced && <span className="block font-semibold text-ink">Then {price} every {period}.</span>}
-                {perMonth && `Normally ${perMonth} a month. `}
-                Renews until you cancel.
+            <p className="mt-3">{isReduced ? `for the first ${period}` : `every ${period}`}</p>
+            <p className="mt-1 text-sm md:min-h-10">
+                {isReduced && (
+                    <span className="block font-semibold">
+                        Then {price} every {period}.
+                    </span>
+                )}
+                <span className="opacity-80">{perMonth && `Normally ${perMonth} a month. `}Renews until you cancel.</span>
             </p>
-            <button type="button" disabled={busy || disabled} onClick={onChoose} className={`lift mt-auto ${isBest ? 'btn-accent' : 'btn-outline'} disabled:opacity-50`}>
-                {busy ? 'Opening…' : `Choose ${label.toLowerCase()}`}
+            <button type="button" disabled={busy || disabled} onClick={onChoose} className={`lift mt-6 ${isBest ? 'btn-accent' : 'btn-primary'} disabled:opacity-50`}>
+                {busy ? 'Opening…' : `Choose ${label}`}
             </button>
+            {features.length > 0 && (
+                <ul className="plan-features">
+                    {features.map((feature) => (
+                        <li key={feature}>
+                            <CheckCircleIcon aria-hidden="true" />
+                            {feature}
+                        </li>
+                    ))}
+                </ul>
+            )}
         </li>
     );
 }
@@ -188,12 +204,11 @@ export default function Show({ isOpen, isApproved, current: membership, offers, 
                                 </span>
                             </p>
                         )}
-                        <ul className="grid gap-4 md:grid-cols-3">
-                            {offers.map((offer, index) => (
+                        <ul className="plans">
+                            {offers.map((offer) => (
                                 <Offer
                                     key={offer.plan}
                                     offer={offer}
-                                    isBest={index === offers.length - 1}
                                     busy={busy === offer.plan}
                                     disabled={!isOpen || !isApproved || busy !== null}
                                     onChoose={() => choose(offer.plan)}

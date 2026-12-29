@@ -124,6 +124,18 @@ class MembershipTest extends TestCase
         $this->assertNull($this->stripe->sentTo('post', 'checkout/sessions'));
     }
 
+    public function test_a_hidden_package_cannot_be_bought(): void
+    {
+        $settings = app(MembershipSettings::class);
+        $plans = $settings->plans;
+        $plans['yearly']['is_shown'] = false;
+        $settings->fill(['plans' => $plans])->save();
+        $this->actingAs($this->groom->user);
+
+        $this->choose('yearly')->assertSessionHasErrors('plan');
+        $this->choose('monthly')->assertRedirect('https://checkout.stripe.com/pay');
+    }
+
     public function test_an_older_payment_page_is_closed_before_a_new_one_opens(): void
     {
         $this->stripe->answers['get checkout/sessions'] = ['object' => 'list', 'data' => [['id' => 'cs_old', 'object' => 'checkout.session']]];

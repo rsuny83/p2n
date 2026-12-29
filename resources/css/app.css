@@ -574,6 +574,55 @@
         @apply data-focus:bg-surface-alt data-focus:text-primary flex min-h-11 items-center gap-3 rounded-control px-3 font-medium transition hover:bg-surface-alt hover:text-primary focus-visible:bg-surface-alt;
     }
 
+    /* The packages, on the public page and in the account. As many columns as there are packages. */
+    .plans {
+        @apply mx-auto grid w-full gap-x-5 gap-y-9 pt-4 md:auto-cols-fr md:grid-flow-col md:items-stretch;
+    }
+
+    .plans:has(> :only-child) {
+        @apply max-w-md;
+    }
+
+    .plans:has(> :nth-child(2):last-child) {
+        @apply max-w-4xl;
+    }
+
+    .plan {
+        @apply relative isolate flex flex-col rounded-card border border-line bg-panel p-6 shadow-box transition duration-300 hover:border-accent hover:shadow-xl hover:shadow-primary-deep/10 lg:p-8;
+    }
+
+    .plan[data-best] {
+        @apply border-accent bg-primary text-surface shadow-2xl shadow-primary-deep/30 hover:shadow-primary-deep/40;
+    }
+
+    .plan-badge {
+        @apply absolute start-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-primary-deep shadow-box rtl:translate-x-1/2;
+    }
+
+    .plan-name {
+        @apply font-display text-2xl font-semibold text-primary in-data-best:text-surface;
+    }
+
+    .plan-price {
+        @apply font-display text-5xl leading-none font-semibold tracking-tight text-primary in-data-best:text-accent-light;
+    }
+
+    .plan-saving {
+        @apply shrink-0 rounded-full bg-accent/25 px-3 py-1 text-sm font-semibold in-data-best:bg-accent-light/20 in-data-best:text-accent-light;
+    }
+
+    .plan-features {
+        @apply mt-7 grid gap-3 border-t border-line pt-6 in-data-best:border-surface/20;
+    }
+
+    .plan-features li {
+        @apply flex items-start gap-3;
+    }
+
+    .plan-features svg {
+        @apply mt-0.5 size-5 shrink-0 text-accent-dark in-data-best:text-accent-light;
+    }
+
     /* Buttons */
     .btn-accent {
         @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-6 font-semibold text-primary-deep hover:bg-accent-light;

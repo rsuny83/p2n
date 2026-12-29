@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateBrandSettingsRequest;
 use App\Settings\BrandSettings;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class BrandSettingsController extends Controller
 {
@@ -35,7 +35,7 @@ class BrandSettingsController extends Controller
         ]);
     }
 
-    public function update(UpdateBrandSettingsRequest $request, BrandSettings $brand): RedirectResponse
+    public function update(UpdateBrandSettingsRequest $request, BrandSettings $brand): HttpResponse
     {
         $brand->fill(Arr::except($request->validated(), [...self::Images, 'remove', 'stats', 'new_banner_photos', 'removed_banner_photos']));
 
@@ -65,6 +65,9 @@ class BrandSettingsController extends Controller
 
         Storage::disk('uploads')->delete(array_filter($replacedFiles));
 
-        return back()->with('status', 'Brand settings saved.');
+        session()->flash('status', 'Brand settings saved.');
+
+        // The colours and fonts live in the page head, so the whole page loads again.
+        return Inertia::location(route('admin.brand-settings.edit'));
     }
 }

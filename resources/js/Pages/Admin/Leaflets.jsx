@@ -12,13 +12,14 @@ import {
     BuildingLibraryIcon,
     ChatBubbleBottomCenterTextIcon,
     CheckCircleIcon,
+    ClipboardDocumentListIcon,
     GiftIcon,
     GlobeAltIcon,
     HeartIcon,
     PrinterIcon,
     UsersIcon,
 } from '@heroicons/react/24/outline';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 const shapes = {
@@ -154,7 +155,22 @@ export default function Leaflets({ mosques, chosen, formats, settings, status })
                             />
                         </div>
                     </Panel>
-                    {settings && <Wording settings={settings} onSaved={() => setVersion((number) => number + 1)} />}
+                    <div className="page-stack">
+                        {settings && <Wording settings={settings} onSaved={() => setVersion((number) => number + 1)} />}
+                        <Panel title="Joining on paper">
+                            <p>For people who are not at ease with a computer. The form asks the same questions as the website. You type it in, and they get an email to choose their password.</p>
+                            <div className="mt-4 flex flex-wrap gap-3">
+                                <a href={route('admin.registration-form', mosque || undefined)} target="_blank" rel="noopener" className="btn-outline">
+                                    <PrinterIcon className="size-5" aria-hidden="true" />
+                                    Print the form
+                                </a>
+                                <Link href={route('admin.paper-registrations.create', mosque ? { mosque } : {})} className="btn-primary">
+                                    <ClipboardDocumentListIcon className="size-5" aria-hidden="true" />
+                                    Enter a filled-in form
+                                </Link>
+                            </div>
+                        </Panel>
+                    </div>
                 </div>
             </div>
             <Toast message={status} />

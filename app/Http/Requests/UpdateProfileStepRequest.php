@@ -45,7 +45,7 @@ class UpdateProfileStepRequest extends FormRequest
                 'religious_practice' => $choice('religious_practice'),
                 'prayer' => $choice('prayer'),
                 'maslak' => $optionalChoice('maslak'),
-                'hijab_or_beard' => $choice("hijab_or_beard.{$this->user()->profile->gender}"),
+                'hijab_or_beard' => $choice("hijab_or_beard.{$this->gender()}"),
                 'smoking' => $choice('smoking'),
                 'relocate' => $choice('relocate'),
             ],
@@ -57,6 +57,11 @@ class UpdateProfileStepRequest extends FormRequest
                 'looking_for' => $text,
             ],
         };
+    }
+
+    protected function gender(): string
+    {
+        return $this->user()->profile->gender;
     }
 
     /**

@@ -826,3 +826,29 @@
 .leaflet-preview .leaflet {
     font-size: calc(100vw / 37);
 }
+
+/* The registration form on paper. Each .paper-form is exactly one page. */
+.paper-form {
+    page: leaflet-a4;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 210mm;
+    height: 297mm;
+    padding: 12mm 14mm 9mm;
+    overflow: hidden;
+    background: var(--color-surface);
+    font-size: 3.5mm;
+    line-height: 1.4;
+    print-color-adjust: exact;
+}
+
+.paper-form h2 {
+    border-bottom: 0.4mm solid var(--color-accent);
+    padding-bottom: 1mm;
+    font-family: var(--font-display);
+    font-size: 5mm;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-primary);
+}

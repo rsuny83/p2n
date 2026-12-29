@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\MatchSuggestionController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\MembershipSettingsController;
 use App\Http\Controllers\Admin\MosquePartnerController;
+use App\Http\Controllers\Admin\PaperRegistrationController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteSettingsController;
@@ -127,6 +128,10 @@ Route::middleware(['auth', 'verified', 'permission:manage mosque partners'])->pr
     Route::put('/mosques/{mosque}', [MosquePartnerController::class, 'update'])->name('mosques.update');
     Route::delete('/mosques/{mosque}', [MosquePartnerController::class, 'destroy'])->name('mosques.destroy');
     Route::get('/mosques/{mosque}/qr-code.{format}', [LeafletController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('mosques.qr-code');
+
+    Route::get('/paper-registrations/create', [PaperRegistrationController::class, 'create'])->name('paper-registrations.create');
+    Route::post('/paper-registrations', [PaperRegistrationController::class, 'store'])->name('paper-registrations.store');
+    Route::get('/registration-form/{mosque?}', [PaperRegistrationController::class, 'show'])->name('registration-form');
 
     Route::get('/leaflets', [LeafletController::class, 'index'])->name('leaflets.index');
     Route::get('/leaflets/{format}/{mosque?}', [LeafletController::class, 'show'])->name('leaflets.show');

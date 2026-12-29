@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Auth\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -30,6 +31,9 @@ Route::middleware('guest')->group(function () {
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
+
+    Route::get('welcome/{user}', [WelcomeController::class, 'create'])->middleware('throttle:20,1')->name('welcome');
+    Route::post('welcome/{user}', [WelcomeController::class, 'store'])->middleware('throttle:10,1');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');

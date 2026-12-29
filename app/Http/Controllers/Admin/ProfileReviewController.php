@@ -64,6 +64,7 @@ class ProfileReviewController extends Controller
                 ...$this->summary($profile),
                 'version' => $profile->updated_at->getTimestamp(),
                 'emailVerified' => $profile->user->hasVerifiedEmail(),
+                'joinedOnPaper' => $profile->user->registered_by !== null,
                 'joinedThrough' => $profile->user->mosquePartner?->name,
                 'rejectionReason' => $profile->rejection_reason,
                 'aboutMe' => $profile->about_me,

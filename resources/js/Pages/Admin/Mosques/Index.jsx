@@ -86,7 +86,7 @@ function CopyLink({ url }) {
 const action = 'inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm font-semibold transition hover:bg-surface-alt';
 
 function MosqueCard({ mosque, onEdit, onDelete }) {
-    const { id, name, city, contact_name, contact_email, is_active, joinUrl, joined, approved } = mosque;
+    const { id, name, city, contact_name, contact_email, is_active, joinUrl, joined, approved, paid } = mosque;
 
     const switchLink = () =>
         router.put(route('admin.mosques.update', id), { name, city, contact_name, contact_email, is_active: !is_active }, { preserveScroll: true });
@@ -105,10 +105,11 @@ function MosqueCard({ mosque, onEdit, onDelete }) {
                 <div className="min-w-0 grow">
                     <h2 className="text-xl leading-snug font-semibold break-words text-primary">{name}</h2>
                     <p className="text-sm">{city}</p>
-                    <dl className="mt-2 flex gap-6">
+                    <dl className="mt-2 flex gap-5">
                         {[
                             ['Joined', joined],
                             ['Approved', approved],
+                            ['Paid', paid],
                         ].map(([label, count]) => (
                             <div key={label} className="flex flex-col-reverse">
                                 <dt className="text-sm text-ink/70">{label}</dt>
@@ -148,7 +149,7 @@ function MosqueCard({ mosque, onEdit, onDelete }) {
     );
 }
 
-export default function Index({ mosques, totals, status }) {
+export default function Index({ mosques, totals, discount, status }) {
     const [editing, setEditing] = useState(null);
     const [deleting, setDeleting] = useState(null);
 
@@ -161,7 +162,7 @@ export default function Index({ mosques, totals, status }) {
                     <h1>Mosque partners</h1>
                     <p>
                         Each mosque has its own link, QR code and poster. {totals.active} switched on, {totals.joined}{' '}
-                        {totals.joined === 1 ? 'member' : 'members'} joined this way.
+                        {totals.joined === 1 ? 'member' : 'members'} joined this way.{discount > 0 && ` They get ${discount}% off their first payment.`}
                     </p>
                 </>
             }

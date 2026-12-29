@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\BrandSettingsController;
+use App\Http\Controllers\Admin\DiscountCodeController;
 use App\Http\Controllers\Admin\MailSettingsController;
 use App\Http\Controllers\Admin\MatchSuggestionController;
+use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
+use App\Http\Controllers\Admin\MembershipSettingsController;
 use App\Http\Controllers\Admin\MosqueMaterialController;
 use App\Http\Controllers\Admin\MosquePartnerController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteSettingsController;
+use App\Http\Controllers\BillingPortalController;
 use App\Http\Controllers\BlockController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
@@ -17,6 +21,7 @@ use App\Http\Controllers\JoinController;
 use App\Http\Controllers\MatchPreferencesController;
 use App\Http\Controllers\MemberChoicesController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyProfileController;
 use App\Http\Controllers\ProfileBuilderController;
@@ -24,6 +29,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchPreviewController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SuggestionController;
 use App\Models\Profile;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +46,8 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/join/{code}', JoinController::class)->name('join');
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
+
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -66,6 +74,12 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/my-membership', [MembershipController::class, 'show'])->name('membership.show');
+    Route::post('/my-membership', [MembershipController::class, 'store'])->middleware('throttle:10,1')->name('membership.store');
+    Route::patch('/my-membership', [MembershipController::class, 'update'])->name('membership.update');
+    Route::delete('/my-membership', [MembershipController::class, 'destroy'])->name('membership.destroy');
+    Route::get('/my-membership/billing', BillingPortalController::class)->name('membership.billing');
+
     Route::get('/members', [MemberController::class, 'index'])->name('members.index');
     Route::get('/members/{profile}', [MemberController::class, 'show'])->whereNumber('profile')->name('members.show');
     Route::put('/match-preferences', [MatchPreferencesController::class, 'update'])->name('match-preferences.update');
@@ -116,12 +130,22 @@ Route::middleware(['auth', 'verified', 'permission:manage mosque partners'])->pr
     Route::get('/mosques/{mosque}/qr-code.{format}', [MosqueMaterialController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('mosques.qr-code');
 });
 
+Route::middleware(['auth', 'verified', 'permission:manage membership plan'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/memberships', AdminMembershipController::class)->name('memberships.index');
+    Route::post('/discount-codes', [DiscountCodeController::class, 'store'])->name('discount-codes.store');
+    Route::put('/discount-codes/{code}', [DiscountCodeController::class, 'update'])->name('discount-codes.update');
+    Route::delete('/discount-codes/{code}', [DiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
+});
+
 Route::middleware(['auth', 'verified', 'permission:manage settings'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/brand-settings', [BrandSettingsController::class, 'edit'])->name('brand-settings.edit');
     Route::post('/brand-settings', [BrandSettingsController::class, 'update'])->name('brand-settings.update');
 
     Route::get('/site-settings', [SiteSettingsController::class, 'edit'])->name('site-settings.edit');
     Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
+
+    Route::get('/membership-settings', [MembershipSettingsController::class, 'edit'])->name('membership-settings.edit');
+    Route::put('/membership-settings', [MembershipSettingsController::class, 'update'])->name('membership-settings.update');
 
     Route::get('/mail-settings', [MailSettingsController::class, 'edit'])->name('mail-settings.edit');
     Route::put('/mail-settings', [MailSettingsController::class, 'update'])->name('mail-settings.update');

@@ -8,6 +8,7 @@
         $profile?->status === App\Enums\ProfileStatus::Approved ? ['interests.index', 'Interests', 'heart'] : null,
         $profile?->wasApproved() ? ['messages.index', 'Messages', 'chat-bubble-left-right'] : null,
         $profile ? ['my-profile.show', 'My profile', 'identification'] : null,
+        $profile && app(App\Settings\MembershipSettings::class)->is_required ? ['membership.show', 'Membership', 'sparkles'] : null,
         $user->can('review profiles') ? ['admin.reviews.index', 'Reviews', 'clipboard-document-check'] : null,
         ['profile.edit', 'Settings', 'cog-6-tooth'],
     ]);

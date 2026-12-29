@@ -1,5 +1,6 @@
 import FitBars from '@/Components/FitBars';
 import InterestButton from '@/Components/InterestButton';
+import MembershipNote from '@/Components/MembershipNote';
 import ProfileArch from '@/Components/ProfileArch';
 import SaveButton from '@/Components/SaveButton';
 import ScoreRing from '@/Components/ScoreRing';
@@ -8,7 +9,7 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 /** The best matches, one person at a time. Whoever gets an interest leaves the deck and the next one follows. */
-export default function MatchDeck({ matches }) {
+export default function MatchDeck({ matches, locked = 0 }) {
     const [position, setPosition] = useState(0);
     const index = Math.min(position, matches.length - 1);
     const match = matches[index];
@@ -96,6 +97,11 @@ export default function MatchDeck({ matches }) {
                         </li>
                     ))}
                 </ul>
+            )}
+            {locked > 0 && (
+                <MembershipNote className="mt-4">
+                    <strong>{locked} more</strong> {locked === 1 ? 'person fits' : 'people fit'} well with you. A membership shows them all.
+                </MembershipNote>
             )}
         </section>
     );

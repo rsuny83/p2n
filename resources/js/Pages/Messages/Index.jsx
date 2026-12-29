@@ -1,6 +1,7 @@
 import Art from '@/Components/Art';
 import ConversationLink from '@/Components/ConversationLink';
 import InputError from '@/Components/InputError';
+import MembershipNote from '@/Components/MembershipNote';
 import ProfileArch from '@/Components/ProfileArch';
 import SafetyMenu from '@/Components/SafetyMenu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -30,7 +31,7 @@ function ConversationList({ conversations, partner }) {
 }
 
 function Chat({ partner, chat, reportReasons, status }) {
-    const { messages, hasMore, nextLimit, seenUntil } = chat;
+    const { messages, hasMore, nextLimit, seenUntil, mayWrite } = chat;
     const { data, setData, post, processing, errors, reset } = useForm({ body: '' });
     const end = useRef(null);
     const input = useRef(null);
@@ -92,9 +93,9 @@ function Chat({ partner, chat, reportReasons, status }) {
                 {messages.length === 0 && (
                     <div className="grid min-h-full place-content-center justify-items-center gap-5 text-center">
                         <Art icon={ChatBubbleLeftRightIcon} couple size="lg" />
-                        <p className="max-w-sm">You both said yes, alhamdulillah. How would you like to begin?</p>
+                        <p className="max-w-sm">You both said yes, alhamdulillah. {mayWrite ? 'How would you like to begin?' : `As soon as ${partner.firstName} writes, you can answer here for free.`}</p>
                         <div className="flex max-w-lg flex-wrap justify-center gap-2">
-                            {openers.map((text) => (
+                            {mayWrite && openers.map((text) => (
                                 <button
                                     key={text}
                                     type="button"
@@ -134,7 +135,12 @@ function Chat({ partner, chat, reportReasons, status }) {
                 <span ref={end} />
             </div>
 
-            <form onSubmit={send} className="border-t border-line p-3 sm:p-4">
+            {!mayWrite && (
+                <div className="border-t border-line p-3 sm:p-4">
+                    <MembershipNote>Write first with a membership, and to as many mutual matches as you like.</MembershipNote>
+                </div>
+            )}
+            {mayWrite && <form onSubmit={send} className="border-t border-line p-3 sm:p-4">
                 <div className="flex items-end gap-3">
                     <textarea
                         ref={input}
@@ -154,7 +160,7 @@ function Chat({ partner, chat, reportReasons, status }) {
                 </div>
                 <InputError message={errors.body} className="mt-2" />
                 <p className="mt-2 text-xs text-ink/70">Never send money or bank details. Meet with family or in a public place.</p>
-            </form>
+            </form>}
         </section>
     );
 }

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Connections;
 use App\Services\Conversations;
 use App\Settings\BrandSettings;
+use App\Settings\MembershipSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,6 +45,10 @@ class HandleInertiaRequests extends Middleware
                 'tagline' => app(BrandSettings::class)->tagline,
                 'logoUrl' => app(BrandSettings::class)->logoUrl(),
             ],
+            'membership' => fn (): array => [
+                'isOpen' => app(MembershipSettings::class)->is_required,
+                'isFull' => (bool) $request->user()?->isFullMember(),
+            ],
             'waiting' => fn (): array => $this->countsFor($request->user()),
             'auth' => [
                 'user' => ($user = $request->user()) === null ? null : [
@@ -61,6 +66,7 @@ class HandleInertiaRequests extends Middleware
                     'manageReports' => (bool) $request->user()?->can('manage reports'),
                     'suggestMatches' => (bool) $request->user()?->can('suggest matches'),
                     'manageMosques' => (bool) $request->user()?->can('manage mosque partners'),
+                    'manageMemberships' => (bool) $request->user()?->can('manage membership plan'),
                     'manageSettings' => (bool) $request->user()?->can('manage settings'),
                 ],
             ],

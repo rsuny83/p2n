@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\MosquePartner;
 use App\Models\User;
+use App\Settings\MembershipSettings;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,13 +21,14 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(Request $request): Response
+    public function create(Request $request, MembershipSettings $membership): Response
     {
         return Inertia::render('Auth/Register', [
             'genders' => config('profile.options.gender'),
             'cities' => config('profile.cities'),
             'minimumAge' => config('profile.minimum_age'),
             'maximumAge' => config('profile.maximum_age'),
+            'mosqueDiscount' => $membership->is_required ? $membership->mosque_discount : 0,
             'invitedBy' => MosquePartner::invitedBy($request->session()->get(MosquePartner::SessionKey))?->name,
         ]);
     }

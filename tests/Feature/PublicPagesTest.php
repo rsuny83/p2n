@@ -30,7 +30,7 @@ class PublicPagesTest extends TestCase
             'home' => ['home', 'A Better Path to Marriage'],
             'about' => ['about', 'What you will find here'],
             'how it works' => ['how-it-works', 'Talk when it is mutual'],
-            'pricing' => ['pricing', 'Full membership'],
+            'pricing' => ['pricing', 'With a membership'],
             'search' => ['search', 'Join to start searching'],
             'success stories' => ['success-stories', 'Share your story'],
             'faqs' => ['faqs', 'Who can see my photos?'],

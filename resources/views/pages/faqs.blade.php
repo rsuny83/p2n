@@ -1,9 +1,10 @@
 @php
+    $membership = app(App\Settings\MembershipSettings::class);
     $groups = [
         'Joining' => [
             'Who can join?' => 'Muslims aged 18 or over who are looking for marriage.',
             'Why is my profile not visible yet?' => 'Every new profile is reviewed before other members can see it.',
-            'My mosque gave me a link. What does it do?' => 'It tells us which mosque introduced you. Registration works in the same way.',
+            'My mosque gave me a link. What does it do?' => 'It tells us which mosque introduced you. Registration works in the same way.'.($membership->is_required && $membership->mosque_discount > 0 ? " Your first membership payment is {$membership->mosque_discount}% lower." : ''),
         ],
         'Privacy' => [
             'Who can see my profile?' => 'Logged-in members only, once our team has reviewed it.',
@@ -12,6 +13,11 @@
         'Matches and messages' => [
             'How are matches suggested?' => 'We score profiles on age, location, marital status, ethnicity, education, religious practice, children and relocation. Our team can also suggest a match.',
             'Can anyone message me?' => 'No. Messaging opens only after one of you sends an interest and the other accepts it.',
+        ],
+        'Membership' => [
+            'What is free?' => 'Your profile, browsing members, the basic search, sending and receiving interests, photo privacy, and answering people who write to you.',
+            'What does a membership add?' => 'You can start conversations with your mutual matches, see all your matches, and use every search filter. Everyone gets the same features at the same price.',
+            'Can I cancel?' => 'Yes, at any time in your account. No more payments are taken, and your membership stays open until the last day you paid for.',
         ],
         'Safety' => [
             'What if someone behaves badly?' => 'Block them to stop all contact, and report them so our team can look into it.',

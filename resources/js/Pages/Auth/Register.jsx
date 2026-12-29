@@ -22,7 +22,7 @@ const firstStep = {
     city: 'Please choose the town or city you live in.',
 };
 
-export default function Register({ genders, cities, minimumAge, maximumAge, invitedBy }) {
+export default function Register({ genders, cities, minimumAge, maximumAge, invitedBy, mosqueDiscount }) {
     const [step, setStep] = useState('you');
     const { data, setData, post, processing, errors, setError, clearErrors, reset } = useForm({
         gender: '',
@@ -97,6 +97,7 @@ export default function Register({ genders, cities, minimumAge, maximumAge, invi
                         <BuildingLibraryIcon className="size-7 shrink-0 text-accent-dark" aria-hidden="true" />
                         <span>
                             <strong className="block">You were invited by {invitedBy}</strong>
+                            {mosqueDiscount > 0 && <span className="block font-medium">Your first membership payment will be {mosqueDiscount}% lower.</span>}
                             <span className="text-sm">We note which mosque introduced you. The mosque cannot see your profile.</span>
                         </span>
                     </p>

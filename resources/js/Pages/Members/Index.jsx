@@ -2,6 +2,7 @@ import Art from '@/Components/Art';
 import ChipGroup from '@/Components/ChipGroup';
 import EmptyState from '@/Components/EmptyState';
 import Field from '@/Components/Field';
+import MembershipNote from '@/Components/MembershipNote';
 import MemberCard from '@/Components/MemberCard';
 import Pagination from '@/Components/Pagination';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -13,7 +14,7 @@ import { AdjustmentsHorizontalIcon, ArrowsUpDownIcon, CakeIcon, MagnifyingGlassI
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-export default function Index({ status, members, filters: initialFilters, sort: initialSort, preferences, ages: [minimumAge, maximumAge], cities, choices }) {
+export default function Index({ status, members, filters: initialFilters, sort: initialSort, isLimited, preferences, ages: [minimumAge, maximumAge], cities, choices }) {
     const opensWishes = new URLSearchParams(window.location.search).has('wishes');
     const [filters, setFilters] = useState(opensWishes ? (preferences ?? {}) : initialFilters);
     const [sort, setSort] = useState(initialSort);
@@ -57,6 +58,15 @@ export default function Index({ status, members, filters: initialFilters, sort: 
     const changeAges = (from, to) =>
         change({ age_from: from === minimumAge ? null : from, age_to: to === maximumAge ? null : to });
 
+    // Without a membership the search ignores these answers, so start from the saved wishes instead of losing them.
+    const openPanel = () => {
+        if (isLimited) {
+            setFilters((current) => ({ ...preferences, ...current }));
+        }
+
+        setPanelOpen(true);
+    };
+
     const saveWishes = () =>
         router.put(route('match-preferences.update'), filters, {
             preserveState: true,
@@ -64,7 +74,7 @@ export default function Index({ status, members, filters: initialFilters, sort: 
             onSuccess: () => setSaved(true),
         });
 
-    const chosen = Object.entries(choices).flatMap(([question, { options }]) =>
+    const chosen = isLimited ? [] : Object.entries(choices).flatMap(([question, { options }]) =>
         (filters[question] ?? []).map((answer) => ({ question, answer, text: options[answer] })),
     );
     const towns = filters.location && !cities.includes(filters.location) ? [filters.location, ...cities] : cities;
@@ -88,7 +98,7 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                         {status}
                     </p>
                 )}
-                <div className="panel grid items-end gap-5 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_auto]">
+                <div className={`panel grid items-end gap-5 sm:grid-cols-2 ${isLimited ? 'xl:grid-cols-[1.3fr_1.2fr_auto]' : 'xl:grid-cols-[1.3fr_1.2fr_1fr_auto]'}`}>
                     <RangeField
                         label="Aged between"
                         icon={CakeIcon}
@@ -115,13 +125,13 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                             </option>
                         ))}
                     </Field>
-                    <Field as={SelectInput} id="sort" label="Show first" icon={ArrowsUpDownIcon} value={sort} onChange={setSort}>
+                    {!isLimited && <Field as={SelectInput} id="sort" label="Show first" icon={ArrowsUpDownIcon} value={sort} onChange={setSort}>
                         <option value="match">Best matches</option>
                         <option value="newest">Newest members</option>
-                    </Field>
-                    <button type="button" onClick={() => setPanelOpen(true)} className="lift btn-primary">
+                    </Field>}
+                    <button type="button" onClick={openPanel} className="lift btn-primary">
                         <AdjustmentsHorizontalIcon className="size-5" aria-hidden="true" />
-                        More filters
+                        {isLimited ? 'My wishes' : 'More filters'}
                     </button>
                 </div>
 
@@ -147,7 +157,7 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                             <XMarkIcon className="size-4" aria-hidden="true" />
                         </button>
                     ))}
-                    {preferences && !hasFilters && (
+                    {preferences && !hasFilters && !isLimited && (
                         <button type="button" onClick={() => setFilters(preferences)} className="link-underline text-primary">
                             Only show people who meet my wishes
                         </button>
@@ -158,6 +168,8 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                         </button>
                     )}
                 </div>
+
+                {isLimited && <MembershipNote>A membership shows your best matches first and filters by practice, education, family and more.</MembershipNote>}
 
                 {members.data.length > 0 ? (
                     <div className={`grid grid-cols-2 gap-3 transition-opacity md:grid-cols-4 xl:grid-cols-6 ${loading ? 'opacity-50' : ''}`}>
@@ -213,7 +225,7 @@ export default function Index({ status, members, filters: initialFilters, sort: 
                         <p className="mb-4 text-sm" role="status">
                             {saved
                                 ? 'Saved. Your match scores now follow these wishes.'
-                                : 'Save them as your wishes, with the age and town you chose, and every match score follows them.'}
+                                : `Save them as your wishes, with the age and town you chose, and every match score follows them.${isLimited ? ' Filtering the search by them is part of the membership.' : ''}`}
                         </p>
                         <div className="flex flex-wrap gap-3">
                             <PrimaryButton type="button" onClick={() => setPanelOpen(false)} className="grow">

@@ -9,7 +9,7 @@ import ProfileArch from '@/Components/ProfileArch';
 import ScoreRing from '@/Components/ScoreRing';
 import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { CameraIcon, ChatBubbleLeftRightIcon, CheckIcon, HeartIcon, MagnifyingGlassIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { CameraIcon, ChatBubbleLeftRightIcon, CheckIcon, HeartIcon, MagnifyingGlassIcon, PlusIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { Head, Link, usePage, usePoll } from '@inertiajs/react';
 
 const reviewNotes = {
@@ -149,7 +149,7 @@ function LatestMessages({ conversations }) {
     );
 }
 
-export default function Dashboard({ status, firstName, emailVerified, profile, matches, matchCount, wishes, photos, admirers, conversations }) {
+export default function Dashboard({ status, firstName, emailVerified, profile, matches, matchCount, lockedMatches, wishes, photos, admirers, conversations }) {
     const banner = bannerFor(profile, matchCount);
     const isApproved = profile?.status === 'approved';
     const { waiting } = usePage().props;
@@ -192,7 +192,20 @@ export default function Dashboard({ status, firstName, emailVerified, profile, m
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
                         <div className="grid min-w-0 lg:row-span-2">
                             {matches.length > 0 ? (
-                                <MatchDeck matches={matches} />
+                                <MatchDeck matches={matches} locked={lockedMatches} />
+                            ) : lockedMatches > 0 ? (
+                                <EmptyState
+                                    icon={SparklesIcon}
+                                    couple
+                                    title={`${lockedMatches} ${lockedMatches === 1 ? 'person fits' : 'people fit'} well with you`}
+                                    action={
+                                        <Link href={route('membership.show')} className="lift btn-accent">
+                                            See membership
+                                        </Link>
+                                    }
+                                >
+                                    A membership shows you all your matches, and why you fit together.
+                                </EmptyState>
                             ) : (
                                 <EmptyState
                                     icon={MagnifyingGlassIcon}

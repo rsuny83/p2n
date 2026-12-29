@@ -12,6 +12,8 @@ import {
     ChevronDoubleLeftIcon,
     ClipboardDocumentCheckIcon,
     Cog6ToothIcon,
+    CreditCardIcon,
+    CurrencyPoundIcon,
     EnvelopeIcon,
     FlagIcon,
     HeartIcon,
@@ -26,18 +28,21 @@ import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 /** `tab` marks the links that also sit in the bar at the bottom of a phone. */
-const linksFor = ({ member, can }) =>
+const linksFor = ({ member, can }, membership) =>
     [
         { name: 'dashboard', label: 'Dashboard', icon: HomeIcon, tab: 'Home', menu: true },
         member && { name: 'members.index', label: 'Find a match', icon: MagnifyingGlassIcon, active: 'members.*', tab: 'Search' },
         member?.isApproved && { name: 'interests.index', label: 'Interests', icon: HeartIcon, tab: 'Interests' },
         member?.wasApproved && { name: 'messages.index', label: 'Messages', icon: ChatBubbleLeftRightIcon, active: 'messages.*', tab: 'Messages' },
         member && { name: 'my-profile.show', label: 'My profile', icon: IdentificationIcon, active: 'my-profile.*', menu: true },
+        member && membership.isOpen && { name: 'membership.show', label: 'Membership', icon: SparklesIcon, menu: true },
         can.reviewProfiles && { name: 'admin.reviews.index', label: 'Reviews', icon: ClipboardDocumentCheckIcon, active: 'admin.reviews.*', tab: 'Reviews' },
         can.manageReports && { name: 'admin.reports.index', label: 'Reports', icon: FlagIcon, tab: 'Reports' },
         can.suggestMatches && { name: 'admin.suggestions.index', label: 'Match suggestions', icon: SparklesIcon },
         can.manageMosques && { name: 'admin.mosques.index', label: 'Mosque partners', icon: BuildingLibraryIcon },
+        can.manageMemberships && { name: 'admin.memberships.index', label: 'Memberships', icon: CreditCardIcon },
         can.manageSettings && { name: 'admin.site-settings.edit', label: 'Site rules', icon: AdjustmentsHorizontalIcon },
+        can.manageSettings && { name: 'admin.membership-settings.edit', label: 'Membership settings', icon: CurrencyPoundIcon },
         can.manageSettings && { name: 'admin.brand-settings.edit', label: 'Brand settings', icon: SwatchIcon },
         can.manageSettings && { name: 'admin.mail-settings.edit', label: 'Email settings', icon: EnvelopeIcon },
         { name: 'profile.edit', label: 'Settings', icon: Cog6ToothIcon, menu: true },
@@ -76,7 +81,7 @@ export default function AuthenticatedLayout({ header, art, children }) {
     const { auth, brand } = props;
     const [menuOpen, setMenuOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebar') === 'collapsed');
-    const links = linksFor(auth);
+    const links = linksFor(auth, props.membership);
 
     const toggleSidebar = () => {
         localStorage.setItem('sidebar', collapsed ? 'open' : 'collapsed');

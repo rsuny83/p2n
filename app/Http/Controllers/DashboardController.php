@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Connections;
 use App\Services\Conversations;
 use App\Services\Matchmaker;
+use App\Settings\MembershipSettings;
 use App\Settings\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -25,7 +26,7 @@ class DashboardController extends Controller
 
     private const int ChartDays = 14;
 
-    public function __construct(private Matchmaker $matchmaker, private SiteSettings $settings) {}
+    public function __construct(private Matchmaker $matchmaker, private SiteSettings $settings, private MembershipSettings $membership) {}
 
     public function __invoke(Request $request): Response
     {
@@ -51,6 +52,10 @@ class DashboardController extends Controller
                 ->pipe(fn (Collection $parts): Collection => $parts[0]->union($parts[1]))
             : collect();
 
+        // What the team suggests is always free to see.
+        $openScores = $user->isFullMember() ? $scores : $scores->filter(fn (int $score, int $id): bool => $suggestions->has($id))
+            ->union($scores->reject(fn (int $score, int $id): bool => $suggestions->has($id))->take($this->membership->free_matches));
+
         return Inertia::render('Dashboard', [
             'status' => session('status'),
             'firstName' => $user->firstName(),
@@ -64,7 +69,8 @@ class DashboardController extends Controller
                 'strength' => $profile->strength(),
             ],
             'matchCount' => $scores->count(),
-            'matches' => $this->matchmaker->members($scores->take(self::ShownMatches))
+            'lockedMatches' => $scores->count() - $openScores->count(),
+            'matches' => $this->matchmaker->members($openScores->take(self::ShownMatches))
                 ->map(fn (Profile $match): array => [
                     ...$match->summaryFor($user, $connections),
                     'reasons' => $this->matchmaker->reasons($profile, $match),

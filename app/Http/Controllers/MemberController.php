@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,8 +34,10 @@ class MemberController extends Controller
             return to_route('dashboard')->with('status', 'Search opens as soon as our team has approved your profile.');
         }
 
-        $filters = $request->filters();
-        $sort = $request->validated('sort') ?? 'match';
+        $isFullMember = $request->user()->isFullMember();
+        // Without a membership the search has age, town and words, newest members first.
+        $filters = $isFullMember ? $request->filters() : Arr::except($request->filters(), MatchFiltersRequest::Choices);
+        $sort = $isFullMember ? $request->validated('sort') ?? 'match' : 'newest';
         $scores = $this->matchmaker->rank($viewer, Profile::visibleTo($viewer)->fitting($filters));
 
         if ($sort === 'newest') {
@@ -46,6 +49,7 @@ class MemberController extends Controller
             'status' => session('status'),
             'filters' => (object) $filters,
             'sort' => $sort,
+            'isLimited' => ! $isFullMember,
             'preferences' => $viewer->preferences ? (object) $viewer->preferences : null,
             'ages' => [config('profile.minimum_age'), config('profile.maximum_age')],
             'cities' => config('profile.cities'),

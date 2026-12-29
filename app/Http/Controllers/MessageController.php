@@ -10,6 +10,7 @@ use App\Services\Conversations;
 use App\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -41,7 +42,7 @@ class MessageController extends Controller
 
         return Inertia::render('Messages/Index', [
             'partner' => $conversations->partner($partner),
-            'chat' => [...$chat, 'nextLimit' => min(600, $limit + self::PerPage)],
+            'chat' => [...$chat, 'nextLimit' => min(600, $limit + self::PerPage), 'mayWrite' => $conversations->mayWriteTo($partner)],
             'conversations' => fn () => $conversations->all(),
             'reportReasons' => config('profile.report_reasons'),
             'status' => session('status'),
@@ -56,6 +57,10 @@ class MessageController extends Controller
 
         $hadReadAll = (new Connections($user))->change($partner, function (Connections $connections) use ($conversations, $partner, $body): bool {
             abort_unless($connections->statusWith($partner) === InterestStatus::Mutual, 404);
+
+            if (! $conversations->mayWriteTo($partner)) {
+                throw ValidationException::withMessages(['body' => 'A membership lets you write first. You can always answer when the other person writes to you.']);
+            }
 
             return $conversations->send($partner, $body);
         });

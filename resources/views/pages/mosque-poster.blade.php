@@ -33,14 +33,17 @@
                     <h1 class="mx-auto mt-[3mm] max-w-[165mm] font-display text-[14.5mm] leading-[1.08] font-semibold text-balance">{{ $brand->tagline }}</h1>
                 </div>
 
-                <div class="arch h-[122mm] w-[98mm] bg-accent p-[1.2mm]">
+                <div class="arch h-[116mm] w-[95mm] bg-accent p-[1.2mm]">
                     <div class="arch flex size-full flex-col items-center justify-end bg-surface pb-[7mm]">
                         <x-star class="mb-[3mm] size-[9mm] text-accent" />
-                        <img src="{{ route('admin.mosques.qr-code', [$mosque, 'svg']) }}" alt="QR code to join {{ $brand->site_name }}" class="size-[74mm]">
+                        <img src="{{ route('admin.mosques.qr-code', [$mosque, 'svg']) }}" alt="QR code to join {{ $brand->site_name }}" class="size-[71mm]">
                     </div>
                 </div>
 
                 <div>
+                    @if ($discount > 0)
+                        <p class="mb-[4mm] inline-block rounded-full bg-accent px-[7mm] py-[2mm] text-[5.4mm] font-semibold text-primary-deep">{{ $discount }}% off your first membership</p>
+                    @endif
                     <p class="text-[6mm] font-semibold">Scan with your phone camera to join</p>
                     <p class="mt-[2mm] text-[4.4mm] break-all text-accent-light">{{ Str::after($mosque->joinUrl(), '://') }}</p>
                 </div>

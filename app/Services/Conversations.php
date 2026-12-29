@@ -100,6 +100,15 @@ class Conversations
     }
 
     /**
+     * Full members start conversations. Everybody may answer somebody who wrote first.
+     */
+    public function mayWriteTo(Profile $partner): bool
+    {
+        return $this->viewer->isFullMember()
+            || (int) $this->thread($partner)?->messages()->oldest('id')->value('user_id') === $partner->user_id;
+    }
+
+    /**
      * Send a message. Returns whether the other person had read everything before it.
      */
     public function send(Profile $partner, string $body): bool

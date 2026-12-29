@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\Memberships;
+use App\Settings\MembershipSettings;
 use Cmgmyr\Messenger\Models\Thread;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -14,6 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Billable;
 use Multicaret\Acquaintances\Models\InteractionRelation;
 use Multicaret\Acquaintances\Traits\CanFavorite;
 use Multicaret\Acquaintances\Traits\Friendable;
@@ -25,11 +28,17 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use CanFavorite, Friendable, HasFactory, HasRoles, Notifiable;
+    use Billable, CanFavorite, Friendable, HasFactory, HasRoles, Notifiable;
 
     protected static function booted(): void
     {
         static::deleting(function (User $user): void {
+            app(Memberships::class)->endFor($user);
+            $user->subscriptions()->get()->each(function (Subscription $subscription): void {
+                $subscription->items()->delete();
+                $subscription->delete();
+            });
+
             // Through the model, so that the photo files go too.
             $user->profile()->first()?->delete();
 
@@ -46,6 +55,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function firstName(): string
     {
         return Str::before(trim($this->name), ' ');
+    }
+
+    /**
+     * Whether everything is open to this member. While payments are closed, it is for everybody.
+     */
+    public function isFullMember(): bool
+    {
+        return ! app(MembershipSettings::class)->is_required || $this->subscribed();
     }
 
     /**

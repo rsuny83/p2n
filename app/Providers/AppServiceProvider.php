@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Subscription;
 use App\Models\User;
 use App\Settings\MailSettings;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Read the mail account from the settings only when something is sent.
         $this->app->resolving('mail.manager', fn () => $this->app->make(MailSettings::class)->apply());
+
+        // Our own webhook route refuses everything until the signing secret is saved.
+        Cashier::ignoreRoutes();
+        Cashier::useSubscriptionModel(Subscription::class);
     }
 
     /**

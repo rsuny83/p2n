@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\MosquePartner;
+use App\Settings\MembershipSettings;
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -18,9 +19,9 @@ use Illuminate\Http\Response;
  */
 class MosqueMaterialController extends Controller
 {
-    public function poster(MosquePartner $mosque): View
+    public function poster(MosquePartner $mosque, MembershipSettings $membership): View
     {
-        return view('pages.mosque-poster', ['mosque' => $mosque]);
+        return view('pages.mosque-poster', ['mosque' => $mosque, 'discount' => $membership->is_required ? $membership->mosque_discount : 0]);
     }
 
     /**

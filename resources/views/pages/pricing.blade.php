@@ -25,7 +25,7 @@
                 </li>
             @endforeach
         </ul>
-        <p class="mt-8 text-center text-ink/75">Memberships renew by themselves until you cancel. You can cancel at any time in your account, and keep everything until the last day you paid for.</p>
+        <p class="mt-8 text-center text-ink/75">Memberships renew by themselves until you cancel. You can cancel at any time in your account, and keep everything until the last day you paid for. Fees are generally not refunded, except where UK consumer law gives you the right to a refund, or in exceptional circumstances.</p>
         @if ($settings->is_required && $settings->mosque_discount > 0)
             <p class="mx-auto mt-6 flex max-w-2xl items-center justify-center gap-3 rounded-control bg-surface-alt p-4 font-medium"><x-heroicon-o-building-library class="size-6 shrink-0 text-accent-dark" />Joining with the QR code of a partner mosque? Your first payment is {{ $settings->mosque_discount }}% lower.</p>
         @endif

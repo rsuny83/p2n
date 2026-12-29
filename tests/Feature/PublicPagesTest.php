@@ -40,6 +40,13 @@ class PublicPagesTest extends TestCase
         ];
     }
 
+    public function test_visitors_read_the_refund_rule_before_they_join(): void
+    {
+        foreach (['pricing', 'faqs'] as $page) {
+            $this->get(route($page))->assertSee('except where UK consumer law gives you the right to a refund');
+        }
+    }
+
     public function test_contact_form_sends_the_message_with_a_reply_address(): void
     {
         Mail::fake();

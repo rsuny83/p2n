@@ -5,7 +5,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import Sheet from '@/Components/Sheet';
 import Toast from '@/Components/Toast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { CheckIcon, CreditCardIcon, GiftIcon, LockClosedIcon, MinusIcon, SparklesIcon, TicketIcon } from '@heroicons/react/24/outline';
+import { ArrowUturnLeftIcon, CheckIcon, CreditCardIcon, GiftIcon, LockClosedIcon, MinusIcon, SparklesIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -235,6 +235,7 @@ export default function Show({ isOpen, isApproved, current: membership, offers, 
                                             [LockClosedIcon, 'You pay on the secure page of Stripe. We never see or store your card number.'],
                                             [CheckIcon, 'Cancel here at any time. Your membership then stays open until the last day you paid for.'],
                                             [CreditCardIcon, 'It renews by itself at the standard price until you cancel.'],
+                                            [ArrowUturnLeftIcon, 'Fees are generally not refunded, except where UK consumer law gives you the right to a refund, or in exceptional circumstances.'],
                                         ].map(([Icon, text]) => (
                                             <li key={text} className="flex gap-3">
                                                 <Icon className="mt-0.5 size-5 shrink-0 text-accent-dark" aria-hidden="true" />

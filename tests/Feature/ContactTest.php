@@ -255,6 +255,15 @@ class ContactTest extends TestCase
         $this->get(route('admin.reports.index', ['show' => 'handled']))->assertInertia(fn (AssertableInertia $page) => $page->where('reports.data.0.teamNote', 'Spoke with her'));
     }
 
+    public function test_members_can_report_casual_dating_and_misuse_of_personal_information(): void
+    {
+        $this->as($this->groom)->post(route('reports.store', $this->bride), ['reason' => 'casual'])->assertSessionHasNoErrors();
+        $this->as($this->bride)->post(route('reports.store', $this->groom), ['reason' => 'misuse'])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('reports', ['reported_id' => $this->bride->user_id, 'reason' => 'casual']);
+        $this->assertDatabaseHas('reports', ['reported_id' => $this->groom->user_id, 'reason' => 'misuse']);
+    }
+
     public function test_deleting_an_account_removes_its_conversations_and_interests(): void
     {
         $this->connect();

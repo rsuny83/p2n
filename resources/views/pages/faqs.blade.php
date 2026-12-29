@@ -18,6 +18,7 @@
             'What is free?' => 'Your profile, browsing members, the basic search, sending and receiving interests, photo privacy, and answering people who write to you.',
             'What does a membership add?' => 'You can start conversations with your mutual matches, see all your matches, and use every search filter. Everyone gets the same features at the same price.',
             'Can I cancel?' => 'Yes, at any time in your account. No more payments are taken, and your membership stays open until the last day you paid for.',
+            'Can I get a refund?' => 'Membership fees are generally not refunded, except where UK consumer law gives you the right to a refund, or in exceptional circumstances. Please contact us if you think this applies to you.',
         ],
         'Safety' => [
             ...(app(App\Settings\SiteSettings::class)->require_identity_check ? [

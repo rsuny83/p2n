@@ -186,6 +186,8 @@ return [
         'rude' => 'Rude or offensive',
         'indecent' => 'Indecent photos or messages',
         'money' => 'Asks for money',
+        'misuse' => 'Misuses personal information',
+        'casual' => 'Wants casual dating, not marriage',
         'other' => 'Something else',
     ],
 

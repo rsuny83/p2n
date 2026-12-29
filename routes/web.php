@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PaperRegistrationController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteSettingsController;
+use App\Http\Controllers\Admin\TestPaymentController;
 use App\Http\Controllers\BillingPortalController;
 use App\Http\Controllers\BlockController;
 use App\Http\Controllers\ContactController;
@@ -161,6 +162,8 @@ Route::middleware(['auth', 'verified', 'permission:manage settings'])->prefix('a
 
     Route::get('/membership-settings', [MembershipSettingsController::class, 'edit'])->name('membership-settings.edit');
     Route::put('/membership-settings', [MembershipSettingsController::class, 'update'])->name('membership-settings.update');
+    Route::post('/membership-settings/test-payment', [TestPaymentController::class, 'store'])->name('test-payment.store');
+    Route::get('/membership-settings/test-payment/{session}', [TestPaymentController::class, 'show'])->name('test-payment.show');
 
     Route::get('/mail-settings', [MailSettingsController::class, 'edit'])->name('mail-settings.edit');
     Route::put('/mail-settings', [MailSettingsController::class, 'update'])->name('mail-settings.update');

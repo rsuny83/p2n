@@ -25,13 +25,12 @@ class MembershipSettingsController extends Controller
                 'is_required' => $settings->is_required,
                 'mosque_discount' => $settings->mosque_discount,
                 'free_matches' => $settings->free_matches,
+                'stripe_mode' => $settings->stripe_mode,
                 ...collect(MembershipPlan::cases())->mapWithKeys(fn (MembershipPlan $plan): array => [
                     "{$plan->value}_price" => number_format($settings->priceOf($plan) / 100, 2, '.', ''),
                 ]),
             ],
-            'hasSecret' => filled($settings->stripe_secret),
-            'hasWebhookSecret' => filled($settings->stripe_webhook_secret),
-            'isTest' => $settings->isTest(),
+            'saved' => collect(MembershipSettings::encrypted())->mapWithKeys(fn (string $key): array => [$key => filled($settings->$key)]),
             'webhookUrl' => route('stripe.webhook'),
             'status' => session('status'),
         ]);
@@ -39,21 +38,27 @@ class MembershipSettingsController extends Controller
 
     public function update(UpdateMembershipSettingsRequest $request, MembershipSettings $settings): RedirectResponse
     {
-        $secret = $request->validated('stripe_secret');
+        $this->guardMode($settings, $request->validated('stripe_mode'));
 
-        if (filled($secret)) {
-            $this->useAccount($settings, $secret);
+        foreach (['test_secret', 'live_secret'] as $key) {
+            if (filled($request->validated($key))) {
+                $this->checkKey($key, $request->validated($key));
+            }
         }
 
-        if (filled($request->validated('stripe_webhook_secret'))) {
-            $settings->stripe_webhook_secret = $request->validated('stripe_webhook_secret');
-        }
+        // An empty field keeps the key that is saved.
+        $settings->fill(array_filter($request->safe()->only(MembershipSettings::encrypted()), filled(...)));
 
         foreach (MembershipPlan::cases() as $plan) {
             $settings->{"{$plan->value}_price"} = (int) round($request->validated("{$plan->value}_price") * 100);
         }
 
-        $settings->fill($request->safe()->only('is_required', 'mosque_discount', 'free_matches'))->save();
+        $wasTest = $settings->isTest();
+        $settings->fill($request->safe()->only('is_required', 'mosque_discount', 'free_matches', 'stripe_mode'))->save();
+
+        if ($wasTest && ! $settings->isTest()) {
+            $this->removeTestMemberships();
+        }
 
         return back()->with('status', match (true) {
             ! $settings->is_required => 'Saved. Payments are closed, so every member can use everything for free.',
@@ -62,35 +67,36 @@ class MembershipSettingsController extends Controller
         });
     }
 
-    /**
-     * Check a new key with Stripe before it replaces the old one.
-     */
-    private function useAccount(MembershipSettings $settings, string $secret): void
+    private function guardMode(MembershipSettings $settings, string $mode): void
     {
-        $wasTest = $settings->isTest();
-        $isTest = str_contains($secret, '_test_');
-
-        if (! $wasTest && $isTest && Subscription::query()->notCanceled()->exists()) {
-            throw ValidationException::withMessages(['stripe_secret' => 'Members already pay with the live key. A test key would cut them off.']);
+        if (! $settings->isTest() && $mode === 'test' && Subscription::query()->notCanceled()->exists()) {
+            throw ValidationException::withMessages(['stripe_mode' => 'Members already pay with the live key. Test mode would cut them off. You can still try a test payment below.']);
         }
+    }
 
+    /**
+     * Ask Stripe about a new key before it is saved.
+     */
+    private function checkKey(string $field, string $key): void
+    {
         try {
-            Cashier::stripe(['api_key' => $secret])->balance->retrieve();
+            Cashier::stripe(['api_key' => $key])->balance->retrieve();
         } catch (ApiErrorException $exception) {
-            throw ValidationException::withMessages(['stripe_secret' => 'Stripe did not accept this key: '.$exception->getMessage()]);
+            throw ValidationException::withMessages([$field => 'Stripe did not accept this key: '.$exception->getMessage()]);
         }
+    }
 
-        if ($wasTest && ! $isTest) {
-            // Customers and memberships from test mode do not exist in the live account.
-            DB::transaction(function (): void {
-                Subscription::query()->get()->each(function (Subscription $subscription): void {
-                    $subscription->items()->delete();
-                    $subscription->delete();
-                });
-                User::whereNotNull('stripe_id')->update(['stripe_id' => null, 'pm_type' => null, 'pm_last_four' => null]);
+    /**
+     * Customers and memberships from test mode do not exist in the live account.
+     */
+    private function removeTestMemberships(): void
+    {
+        DB::transaction(function (): void {
+            Subscription::query()->get()->each(function (Subscription $subscription): void {
+                $subscription->items()->delete();
+                $subscription->delete();
             });
-        }
-
-        $settings->stripe_secret = $secret;
+            User::whereNotNull('stripe_id')->update(['stripe_id' => null, 'pm_type' => null, 'pm_last_four' => null]);
+        });
     }
 }

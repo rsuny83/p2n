@@ -1,21 +1,27 @@
 import Art from '@/Components/Art';
+import ChoiceField from '@/Components/ChoiceField';
 import Field from '@/Components/Field';
+import InputError from '@/Components/InputError';
 import Panel from '@/Components/Panel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Section from '@/Components/Section';
 import Toggle from '@/Components/Toggle';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { BuildingLibraryIcon, CreditCardIcon, CurrencyPoundIcon, SparklesIcon } from '@heroicons/react/24/outline';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 
-export default function MembershipSettings({ settings, hasSecret, hasWebhookSecret, isTest, webhookUrl, status }) {
-    const { data, setData, put, processing, errors } = useForm({ ...settings, stripe_secret: '', stripe_webhook_secret: '' });
+const noKeys = { test_secret: '', test_webhook_secret: '', live_secret: '', live_webhook_secret: '' };
+
+export default function MembershipSettings({ settings, saved, webhookUrl, status }) {
+    const { data, setData, put, processing, errors, isDirty } = useForm({ ...settings, ...noKeys });
+    const testPaymentError = usePage().props.errors.test_payment;
+    const isTest = data.stripe_mode === 'test';
 
     const save = (event) => {
         event.preventDefault();
         put(route('admin.membership-settings.update'), {
             preserveScroll: true,
-            onSuccess: () => setData((current) => ({ ...current, stripe_secret: '', stripe_webhook_secret: '' })),
+            onSuccess: () => setData((current) => ({ ...current, ...noKeys })),
         });
     };
 
@@ -23,6 +29,13 @@ export default function MembershipSettings({ settings, hasSecret, hasWebhookSecr
         <Field id={name} label={label} value={data[name]} onChange={(event) => setData(name, event.target.value)} error={errors[name]} {...props} />
     );
     const price = (name, label) => field(name, label, { type: 'number', step: '0.01', min: '1', max: '1000', inputMode: 'decimal', icon: CurrencyPoundIcon });
+    const key = (name, label, placeholder) =>
+        field(name, label, {
+            type: 'password',
+            autoComplete: 'off',
+            placeholder,
+            hint: saved[name] ? 'Saved. Leave this empty to keep it.' : 'It is stored encrypted and never shown again.',
+        });
 
     return (
         <AuthenticatedLayout
@@ -77,31 +90,47 @@ export default function MembershipSettings({ settings, hasSecret, hasWebhookSecr
                                 hint: 'What your team suggests is always free to see.',
                             })}
                         </Section>
+                        <Panel title="Try a test payment">
+                            <p className="leading-relaxed">
+                                This opens Stripe's payment page with your test key, for the monthly plan with the mosque discount. It works while payments are closed, and members notice nothing.
+                            </p>
+                            <p className="mt-3 leading-relaxed">
+                                Pay with card number <span className="font-semibold whitespace-nowrap select-all">4242 4242 4242 4242</span>, any future date and any three digits.
+                            </p>
+                            <InputError message={testPaymentError} className="mt-3" />
+                            <button type="button" className="btn-outline mt-4" disabled={!saved.test_secret || isDirty || processing} onClick={() => router.post(route('admin.test-payment.store'))}>
+                                Try a test payment
+                            </button>
+                            {(!saved.test_secret || isDirty) && (
+                                <p className="mt-2 text-sm text-ink/70">{isDirty ? 'Save your changes first.' : 'Add and save your test secret key first.'}</p>
+                            )}
+                        </Panel>
                     </div>
                     <div className="page-stack">
                         <Section title="Stripe account">
-                            <div className="grid gap-5 sm:col-span-2">
-                                {hasSecret && (
-                                    <p className="notice">{isTest ? 'Test mode: payments are only pretend, no real money moves.' : 'Live mode: real payments.'}</p>
+                            <div className="sm:col-span-2">
+                                <ChoiceField
+                                    name="stripe_mode"
+                                    label="Which keys the site uses"
+                                    options={{ test: 'Test', live: 'Live' }}
+                                    optionHints={{ test: 'Pretend payments, no money moves', live: 'Real payments' }}
+                                    value={data.stripe_mode}
+                                    onChange={(mode) => setData('stripe_mode', mode)}
+                                    error={errors.stripe_mode}
+                                />
+                                {isTest && data.is_required && (
+                                    <p className="notice mt-4">In test mode anybody can become a full member with a pretend card. Choose Live before you open the site to the public.</p>
                                 )}
-                                {field('stripe_secret', 'Secret key', {
-                                    type: 'password',
-                                    autoComplete: 'off',
-                                    placeholder: 'sk_live_…',
-                                    hint: hasSecret ? 'A key is saved. Leave this empty to keep it.' : 'It is stored encrypted and never shown again.',
-                                })}
-                                {field('stripe_webhook_secret', 'Signing secret', {
-                                    type: 'password',
-                                    autoComplete: 'off',
-                                    placeholder: 'whsec_…',
-                                    hint: hasWebhookSecret ? 'A signing secret is saved. Leave this empty to keep it.' : 'You get it in step 3 on this page.',
-                                })}
                             </div>
+                            {key('test_secret', 'Test secret key', 'sk_test_…')}
+                            {key('test_webhook_secret', 'Test signing secret (optional)', 'whsec_…')}
+                            {key('live_secret', 'Live secret key', 'sk_live_…')}
+                            {key('live_webhook_secret', 'Live signing secret', 'whsec_…')}
                         </Section>
                         <Panel title="How to connect Stripe">
                             <ol className="grid list-decimal gap-3 ps-5 leading-relaxed">
                                 <li>Create the account at stripe.com in the name of the business, and describe the site openly as a Muslim marriage service.</li>
-                                <li>In Stripe, open Developers, then API keys. Copy the secret key.</li>
+                                <li>In Stripe, open Developers, then API keys. Copy the secret key. The test key is shown when Stripe is in test mode (a sandbox).</li>
                                 <li>
                                     Under Webhooks, add an endpoint with the address below and these events: customer.subscription.created, customer.subscription.updated and
                                     customer.subscription.deleted. Copy its signing secret.
@@ -110,7 +139,7 @@ export default function MembershipSettings({ settings, hasSecret, hasWebhookSecr
                                 <li>Under Settings, Billing, save the Customer portal, so that members can change their card and download invoices.</li>
                                 <li>There too, switch on the emails for receipts, failed payments and upcoming renewals.</li>
                             </ol>
-                            <p className="mt-4 text-sm text-ink/70">Try it with a test key first. When you save the live key, test memberships are removed.</p>
+                            <p className="mt-4 text-sm text-ink/70">Steps 2 to 5 are done once for test and once for live. When you change from Test to Live, all test memberships are removed from the site.</p>
                         </Panel>
                     </div>
                 </div>

@@ -39,45 +39,78 @@ class MembershipSettingsTest extends TestCase
     {
         $this->actingAsSuperAdmin();
 
-        $this->put(route('admin.membership-settings.update'), $this->settings(['is_required' => true, 'monthly_price' => '8.29', 'stripe_secret' => 'sk_test_abc', 'stripe_webhook_secret' => 'whsec_abc']))
+        $this->put(route('admin.membership-settings.update'), $this->settings(['is_required' => true, 'monthly_price' => '8.29', 'test_secret' => 'sk_test_abc']))
             ->assertSessionHasNoErrors();
 
         $settings = app(MembershipSettings::class)->refresh();
-        $this->assertSame([829, 'sk_test_abc', true], [$settings->monthly_price, $settings->stripe_secret, $settings->is_required]);
-        $this->assertStringNotContainsString('sk_test_abc', (string) DB::table('settings')->where('name', 'stripe_secret')->value('payload'));
-        $this->get(route('admin.membership-settings.edit'))->assertDontSee('sk_test_abc')->assertDontSee('whsec_abc')
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('hasSecret', true)->where('isTest', true)->where('settings.monthly_price', '8.29'));
+        $this->assertSame([829, 'sk_test_abc', true, true], [$settings->monthly_price, $settings->test_secret, $settings->is_required, $settings->isTest()]);
+        $this->assertStringNotContainsString('sk_test_abc', (string) DB::table('settings')->where('name', 'test_secret')->value('payload'));
+        $this->get(route('admin.membership-settings.edit'))->assertDontSee('sk_test_abc')
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('saved.test_secret', true)->where('saved.live_secret', false)->where('settings.monthly_price', '8.29'));
 
         $this->put(route('admin.membership-settings.update'), $this->settings(['is_required' => true]))->assertSessionHasNoErrors();
-        $this->assertSame('sk_test_abc', app(MembershipSettings::class)->refresh()->stripe_secret);
+        $this->assertSame('sk_test_abc', app(MembershipSettings::class)->refresh()->test_secret);
     }
 
-    public function test_payments_cannot_open_without_keys_or_with_a_wrong_key(): void
+    public function test_payments_cannot_open_without_the_keys_of_the_chosen_mode(): void
     {
         $this->actingAsSuperAdmin();
+        $save = fn (array $changes) => $this->put(route('admin.membership-settings.update'), $this->settings($changes));
 
-        $this->put(route('admin.membership-settings.update'), $this->settings(['is_required' => true]))->assertSessionHasErrors(['stripe_secret', 'stripe_webhook_secret']);
-        $this->put(route('admin.membership-settings.update'), $this->settings(['stripe_secret' => 'pk_test_abc']))->assertSessionHasErrors('stripe_secret');
+        $save(['is_required' => true])->assertSessionHasErrors('test_secret');
+        $save(['is_required' => true, 'stripe_mode' => 'live', 'test_secret' => 'sk_test_abc'])->assertSessionHasErrors(['live_secret', 'live_webhook_secret']);
+        $save(['test_secret' => 'sk_live_abc', 'live_secret' => 'sk_test_abc'])->assertSessionHasErrors(['test_secret', 'live_secret']);
 
         $this->stripe->answers['get balance'] = ['error' => ['type' => 'invalid_request_error', 'message' => 'Invalid API Key provided']];
-        $this->put(route('admin.membership-settings.update'), $this->settings(['stripe_secret' => 'sk_test_abc']))->assertSessionHasErrors('stripe_secret');
+        $save(['test_secret' => 'sk_test_abc'])->assertSessionHasErrors('test_secret');
 
-        $this->assertNull(app(MembershipSettings::class)->refresh()->stripe_secret);
+        $this->assertNull(app(MembershipSettings::class)->refresh()->test_secret);
     }
 
     public function test_going_live_removes_test_memberships_and_there_is_no_way_back_with_paying_members(): void
     {
         $this->actingAsSuperAdmin();
-        app(MembershipSettings::class)->fill(['stripe_secret' => 'sk_test_abc'])->save();
+        app(MembershipSettings::class)->fill(['test_secret' => 'sk_test_abc'])->save();
         $member = $this->payingMember();
+        $live = ['stripe_mode' => 'live', 'live_secret' => 'sk_live_abc', 'live_webhook_secret' => 'whsec_live'];
 
-        $this->put(route('admin.membership-settings.update'), $this->settings(['stripe_secret' => 'sk_live_abc']))->assertSessionHasNoErrors();
+        $this->put(route('admin.membership-settings.update'), $this->settings(['live_secret' => 'sk_live_abc']))->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('subscriptions', 1);
+
+        $this->put(route('admin.membership-settings.update'), $this->settings($live))->assertSessionHasNoErrors();
         $this->assertDatabaseEmpty('subscriptions');
         $this->assertNull($member->fresh()->stripe_id);
+        app(MembershipSettings::class)->apply();
+        $this->assertSame(['sk_live_abc', 'whsec_live'], [config('cashier.secret'), config('cashier.webhook.secret')]);
 
         $this->payingMember();
-        $this->put(route('admin.membership-settings.update'), $this->settings(['stripe_secret' => 'sk_test_abc']))->assertSessionHasErrors('stripe_secret');
+        $this->put(route('admin.membership-settings.update'), $this->settings())->assertSessionHasErrors('stripe_mode');
+        $this->assertFalse(app(MembershipSettings::class)->refresh()->isTest());
         $this->assertDatabaseCount('subscriptions', 1);
+    }
+
+    public function test_a_test_payment_uses_the_test_key_even_in_live_mode_and_leaves_no_membership(): void
+    {
+        $this->actingAsSuperAdmin();
+        $this->post(route('admin.test-payment.store'))->assertSessionHasErrors('test_payment');
+        app(MembershipSettings::class)->fill(['stripe_mode' => 'live', 'test_secret' => 'sk_test_abc', 'live_secret' => 'sk_live_abc'])->save();
+
+        $this->post(route('admin.test-payment.store'))->assertRedirect('https://checkout.stripe.com/pay');
+        $this->assertSame('sk_test_abc', config('cashier.secret'));
+        $this->assertSame([['coupon' => 'first-payment-20-off']], $this->stripe->sentTo('post', 'checkout/sessions')['discounts']);
+
+        $session = ['id' => 'cs_test', 'object' => 'checkout.session', 'metadata' => ['purpose' => 'test-payment'], 'subscription' => 'sub_try', 'amount_total' => 639];
+        $this->stripe->answers['get checkout/sessions/cs_test'] = [...$session, 'payment_status' => 'unpaid'];
+        $this->get(route('admin.test-payment.show', 'cs_test'))->assertSessionHasErrors('test_payment');
+        $this->assertNull($this->stripe->sentTo('delete', 'subscriptions/sub_try'));
+
+        $this->stripe->answers['get checkout/sessions/cs_test'] = [...$session, 'payment_status' => 'paid'];
+        $this->get(route('admin.test-payment.show', 'cs_test'))->assertRedirect(route('admin.membership-settings.edit'));
+        $this->assertStringContainsString('£6.39', session('status'));
+        $this->assertNotNull($this->stripe->sentTo('delete', 'subscriptions/sub_try'));
+        $this->assertDatabaseEmpty('subscriptions');
+
+        $this->actingAs(User::factory()->create()->assignRole('admin'))->post(route('admin.test-payment.store'))->assertForbidden();
     }
 
     public function test_an_admin_manages_discount_codes(): void
@@ -139,7 +172,7 @@ class MembershipSettingsTest extends TestCase
     {
         return [
             'is_required' => false, 'monthly_price' => '7.99', 'half_yearly_price' => '39.99', 'yearly_price' => '59.99',
-            'mosque_discount' => 20, 'free_matches' => 2, 'stripe_secret' => '', 'stripe_webhook_secret' => '', ...$changes,
+            'mosque_discount' => 20, 'free_matches' => 2, 'stripe_mode' => 'test', ...$changes,
         ];
     }
 

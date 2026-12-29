@@ -31,12 +31,21 @@ class MembershipSettings extends Settings
      */
     public int $free_matches;
 
-    public ?string $stripe_secret;
+    /**
+     * Which keys the site uses: 'test' for pretend payments, 'live' for real ones.
+     */
+    public string $stripe_mode;
+
+    public ?string $test_secret;
 
     /**
      * Proves that a message about a payment really comes from Stripe.
      */
-    public ?string $stripe_webhook_secret;
+    public ?string $test_webhook_secret;
+
+    public ?string $live_secret;
+
+    public ?string $live_webhook_secret;
 
     public static function group(): string
     {
@@ -48,7 +57,7 @@ class MembershipSettings extends Settings
      */
     public static function encrypted(): array
     {
-        return ['stripe_secret', 'stripe_webhook_secret'];
+        return ['test_secret', 'test_webhook_secret', 'live_secret', 'live_webhook_secret'];
     }
 
     public function priceOf(MembershipPlan $plan): int
@@ -57,21 +66,23 @@ class MembershipSettings extends Settings
     }
 
     /**
-     * Payments with a test key are not real.
+     * Payments in test mode are not real.
      */
     public function isTest(): bool
     {
-        return str_contains((string) $this->stripe_secret, '_test_');
+        return $this->stripe_mode !== 'live';
     }
 
     /**
-     * Use this Stripe account from now on.
+     * Use the keys of the chosen mode from now on, or the test keys whatever the mode is.
      */
-    public function apply(): void
+    public function apply(bool $forceTest = false): void
     {
+        $isTest = $forceTest || $this->isTest();
+
         config([
-            'cashier.secret' => $this->stripe_secret,
-            'cashier.webhook.secret' => $this->stripe_webhook_secret,
+            'cashier.secret' => $isTest ? $this->test_secret : $this->live_secret,
+            'cashier.webhook.secret' => $isTest ? $this->test_webhook_secret : $this->live_webhook_secret,
             'cashier.currency' => 'gbp',
             'cashier.currency_locale' => 'en_GB',
         ]);

@@ -31,7 +31,7 @@ class MembershipTest extends TestCase
 
         $this->withoutDefer();
         $this->stripe = FakeStripe::start();
-        app(MembershipSettings::class)->fill(['is_required' => true, 'stripe_secret' => 'sk_test_1', 'stripe_webhook_secret' => 'whsec_test'])->save();
+        app(MembershipSettings::class)->fill(['is_required' => true, 'test_secret' => 'sk_test_1', 'test_webhook_secret' => 'whsec_test'])->save();
         app(SiteSettings::class)->fill(['minimum_match_score' => 0])->save();
         $this->groom = Profile::factory()->approved()->create(['gender' => 'male']);
     }
@@ -181,7 +181,7 @@ class MembershipTest extends TestCase
         $this->webhook('customer.subscription.created', FakeStripe::subscription(), 'whsec_wrong')->assertForbidden();
         $this->postJson(route('stripe.webhook'), ['type' => 'customer.subscription.created'])->assertForbidden();
 
-        app(MembershipSettings::class)->fill(['stripe_webhook_secret' => null])->save();
+        app(MembershipSettings::class)->fill(['test_webhook_secret' => null])->save();
         $this->webhook('customer.subscription.created', FakeStripe::subscription(), '')->assertForbidden();
 
         $this->assertDatabaseEmpty('subscriptions');

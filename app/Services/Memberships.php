@@ -16,6 +16,8 @@ use Stripe\Exception\InvalidRequestException;
  */
 class Memberships
 {
+    private const string TEST_PAYMENT = 'test-payment';
+
     public function __construct(private MembershipSettings $settings)
     {
         $settings->apply();
@@ -104,6 +106,46 @@ class Memberships
         if ($user->hasStripeId() && $session->customer === $user->stripe_id && $session->subscription !== null) {
             app(StripeWebhookController::class)->sync($session->subscription->toArray());
         }
+    }
+
+    /**
+     * A pretend payment for the monthly plan with the mosque discount, always with the test key.
+     */
+    public function startTestPayment(): string
+    {
+        $this->settings->apply(forceTest: true);
+        $percent = $this->settings->mosque_discount;
+
+        return Cashier::stripe()->checkout->sessions->create(array_filter([
+            'mode' => 'subscription',
+            'line_items' => [['price' => $this->stripePrice(MembershipPlan::Monthly), 'quantity' => 1]],
+            'discounts' => $percent === 0 ? null : [['coupon' => $this->stripeCoupon($percent)]],
+            'metadata' => ['purpose' => self::TEST_PAYMENT],
+            // Stripe fills in the braces, so they must stay as they are.
+            'success_url' => route('admin.membership-settings.edit').'/test-payment/{CHECKOUT_SESSION_ID}',
+            'cancel_url' => route('admin.membership-settings.edit'),
+        ]))->url;
+    }
+
+    /**
+     * The amount that was paid, or null. The pretend membership ends at once, so it never renews.
+     */
+    public function finishTestPayment(string $sessionId): ?string
+    {
+        $this->settings->apply(forceTest: true);
+        $session = Cashier::stripe()->checkout->sessions->retrieve($sessionId);
+
+        if (($session->metadata['purpose'] ?? null) !== self::TEST_PAYMENT || $session->payment_status !== 'paid') {
+            return null;
+        }
+
+        try {
+            Cashier::stripe()->subscriptions->cancel($session->subscription);
+        } catch (InvalidRequestException) {
+            // The page was opened again, and the membership has already ended.
+        }
+
+        return self::pounds($session->amount_total);
     }
 
     /**

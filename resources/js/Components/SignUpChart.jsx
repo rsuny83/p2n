@@ -24,17 +24,20 @@ export default function SignUpChart({ days }) {
                 <span>{dayName(days[0].date, { day: 'numeric', month: 'short' })}</span>
                 <span>Today</span>
             </p>
-            <table className="sr-only">
-                <caption>New profiles per day</caption>
-                <tbody>
-                    {days.map(({ date, count }) => (
-                        <tr key={date}>
-                            <th scope="row">{dayName(date, { day: 'numeric', month: 'long' })}</th>
-                            <td>{count}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            {/* In a box, because a table does not shrink by itself and would make the page longer. */}
+            <div className="sr-only">
+                <table>
+                    <caption>New profiles per day</caption>
+                    <tbody>
+                        {days.map(({ date, count }) => (
+                            <tr key={date}>
+                                <th scope="row">{dayName(date, { day: 'numeric', month: 'long' })}</th>
+                                <td>{count}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </figure>
     );
 }

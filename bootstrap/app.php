@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyBrandSettings;
+use App\Http\Middleware\EnsureAccountIsOpen;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureProfileIsApproved;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             ApplyBrandSettings::class,
+            EnsureAccountIsOpen::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

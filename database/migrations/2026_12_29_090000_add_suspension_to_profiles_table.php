@@ -1,0 +1,24 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('profiles', function (Blueprint $table) {
+            $table->timestamp('suspended_at')->nullable();
+            $table->string('suspension_reason')->nullable();
+            $table->string('status_before_suspension', 20)->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('profiles', function (Blueprint $table) {
+            $table->dropColumn(['suspended_at', 'suspension_reason', 'status_before_suspension']);
+        });
+    }
+};

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\IdentityPictureController;
 use App\Http\Controllers\Admin\LeafletController;
 use App\Http\Controllers\Admin\MailSettingsController;
 use App\Http\Controllers\Admin\MatchSuggestionController;
+use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\MembershipSettingsController;
 use App\Http\Controllers\Admin\MosquePartnerController;
@@ -110,6 +111,12 @@ Route::middleware(['auth', 'verified', 'approved:once'])->group(function () {
     Route::post('/members/{profile}/block', [BlockController::class, 'store'])->whereNumber('profile')->name('blocks.store');
     Route::delete('/members/{profile}/block', [BlockController::class, 'destroy'])->whereNumber('profile')->name('blocks.destroy');
     Route::post('/members/{profile}/report', [ReportController::class, 'store'])->whereNumber('profile')->middleware('throttle:10,1')->name('reports.store');
+});
+
+Route::middleware(['auth', 'verified', 'permission:manage members'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/members', [AdminMemberController::class, 'index'])->name('members.index');
+    Route::patch('/members/{profile}', [AdminMemberController::class, 'update'])->name('members.update');
+    Route::delete('/members/{profile}', [AdminMemberController::class, 'destroy'])->name('members.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'permission:manage reports'])->prefix('admin')->name('admin.')->group(function () {

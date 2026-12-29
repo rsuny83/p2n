@@ -117,16 +117,8 @@ class MembershipController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $this->memberships->stopRenewal($request->user());
         $subscription = $request->user()->subscription();
-
-        if ($subscription !== null && ! $subscription->canceled()) {
-            $subscription->cancel();
-
-            // Stripe keeps the last day with the items. Without them, use the renewal day we saved.
-            if ($subscription->ends_at === null) {
-                $subscription->update(['ends_at' => $subscription->renews_at ?? now()]);
-            }
-        }
 
         return back()->with('status', $subscription?->ends_at === null
             ? 'You have no membership to cancel.'

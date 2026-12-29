@@ -149,6 +149,15 @@ export default function Show({ profile, identity, answers, photos }) {
                     </Panel>
                 </div>
 
+                {profile.status === 'suspended' ? (
+                    <section className="panel gap-4 lg:sticky lg:top-24">
+                        <h2 className="text-2xl font-semibold text-primary">This account is suspended</h2>
+                        <p>Reason: {profile.suspensionReason}. You can decide about the profile after the account is open again.</p>
+                        <Link href={route('admin.members.index', { show: 'suspended' })} className="link-underline justify-self-start text-primary">
+                            Suspended members
+                        </Link>
+                    </section>
+                ) : (
                 <section className={'panel gap-6 lg:sticky lg:top-24'}>
                     <h2 className="text-2xl font-semibold text-primary">Your decision</h2>
                     {profile.status !== 'pending' && (
@@ -195,6 +204,7 @@ export default function Show({ profile, identity, answers, photos }) {
                     {identity?.status !== 'waiting' && <InputError message={errors.identity} />}
                     <PrimaryButton disabled={processing}>Save and tell the member</PrimaryButton>
                 </section>
+                )}
             </form>
         </AuthenticatedLayout>
     );

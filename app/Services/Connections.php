@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\InterestStatus;
+use App\Enums\ProfileStatus;
 use App\Models\Profile;
 use App\Models\User;
 use Closure;
@@ -35,16 +36,25 @@ class Connections
      */
     public function statuses(): Collection
     {
-        return $this->statuses ??= $this->viewer->findFriendships()
-            ->latest('updated_at')->latest('id')
-            ->get()
-            ->mapWithKeys(function (Friendship $friendship): array {
-                $isSender = (int) $friendship->sender_id === $this->viewer->id;
+        if ($this->statuses !== null) {
+            return $this->statuses;
+        }
 
-                return [(int) ($isSender ? $friendship->recipient_id : $friendship->sender_id) => match ($friendship->status) {
-                    Status::ACCEPTED => InterestStatus::Mutual,
-                    Status::DENIED => $isSender ? InterestStatus::NotAccepted : InterestStatus::Declined,
-                    Status::BLOCKED => InterestStatus::Blocked,
+        $friendships = $this->viewer->findFriendships()->latest('updated_at')->latest('id')->get();
+        $suspended = Profile::where('status', ProfileStatus::Suspended)
+            ->whereIn('user_id', $friendships->flatMap(fn (Friendship $friendship): array => [$friendship->sender_id, $friendship->recipient_id]))
+            ->pluck('user_id', 'user_id');
+
+        return $this->statuses = $friendships
+            ->mapWithKeys(function (Friendship $friendship) use ($suspended): array {
+                $isSender = (int) $friendship->sender_id === $this->viewer->id;
+                $otherId = (int) ($isSender ? $friendship->recipient_id : $friendship->sender_id);
+
+                return [$otherId => match (true) {
+                    // A suspended member disappears for everybody, also from running conversations.
+                    $friendship->status === Status::BLOCKED, $suspended->has($otherId) => InterestStatus::Blocked,
+                    $friendship->status === Status::ACCEPTED => InterestStatus::Mutual,
+                    $friendship->status === Status::DENIED => $isSender ? InterestStatus::NotAccepted : InterestStatus::Declined,
                     default => $isSender ? InterestStatus::Sent : InterestStatus::Received,
                 }];
             });

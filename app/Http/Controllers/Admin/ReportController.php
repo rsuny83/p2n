@@ -28,7 +28,7 @@ class ReportController extends Controller
                     'reason' => config("profile.report_reasons.{$report->reason}", $report->reason),
                     'details' => $report->details,
                     'reporter' => $report->reporter->name,
-                    'member' => ['name' => $report->reported->name, 'profileId' => $report->reported->profile?->id],
+                    'member' => ['name' => $report->reported->name, 'email' => $report->reported->email, 'profileId' => $report->reported->profile?->id],
                     'aboutMember' => $report->about_same_member_count,
                     'sentAt' => $report->created_at->diffForHumans(),
                     'teamNote' => $report->team_note,

@@ -23,6 +23,7 @@ import {
     SparklesIcon,
     PrinterIcon,
     SwatchIcon,
+    UsersIcon,
     XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { Link, usePage } from '@inertiajs/react';
@@ -38,6 +39,7 @@ const linksFor = ({ member, can }, membership) =>
         member && { name: 'my-profile.show', label: 'My profile', icon: IdentificationIcon, active: 'my-profile.*', menu: true },
         member && membership.isOpen && { name: 'membership.show', label: 'Membership', icon: SparklesIcon, menu: true },
         can.reviewProfiles && { name: 'admin.reviews.index', label: 'Reviews', icon: ClipboardDocumentCheckIcon, active: 'admin.reviews.*', tab: 'Reviews' },
+        can.manageMembers && { name: 'admin.members.index', label: 'Members', icon: UsersIcon },
         can.manageReports && { name: 'admin.reports.index', label: 'Reports', icon: FlagIcon, tab: 'Reports' },
         can.suggestMatches && { name: 'admin.suggestions.index', label: 'Match suggestions', icon: SparklesIcon },
         can.manageMosques && { name: 'admin.mosques.index', label: 'Mosque partners', icon: BuildingLibraryIcon },

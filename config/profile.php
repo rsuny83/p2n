@@ -189,6 +189,18 @@ return [
         'other' => 'Something else',
     ],
 
+    // Why the team suspends or removes an account. The member reads the reason in an email.
+    'removal_reasons' => [
+        'fake' => 'Fake or misleading information',
+        'photos' => 'Inappropriate photos or content',
+        'harassment' => 'Harassment or abusive behaviour',
+        'scam' => 'Scams or asking for money',
+        'misuse' => 'Misuse of personal information',
+        'casual' => 'Casual dating instead of marriage',
+        'repeated' => 'Repeated breaches of our rules',
+        'request' => 'You asked us to close the account',
+    ],
+
     'photo_privacy_hints' => [
         'accepted' => 'Photos open once interest is mutual.',
         'members' => 'Any approved member can see them.',

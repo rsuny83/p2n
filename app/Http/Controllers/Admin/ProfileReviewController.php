@@ -70,6 +70,7 @@ class ProfileReviewController extends Controller
                 'joinedOnPaper' => $profile->user->registered_by !== null,
                 'joinedThrough' => $profile->user->mosquePartner?->name,
                 'rejectionReason' => $profile->rejection_reason,
+                'suspensionReason' => $profile->suspension_reason,
                 'aboutMe' => $profile->about_me,
                 'lookingFor' => $profile->looking_for,
             ],

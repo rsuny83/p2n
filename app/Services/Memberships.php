@@ -149,6 +149,27 @@ class Memberships
     }
 
     /**
+     * Take no more payments. What is paid for stays open until its last day. Returns whether there was a membership to stop.
+     */
+    public function stopRenewal(User $user): bool
+    {
+        $subscription = $user->subscription();
+
+        if ($subscription === null || $subscription->canceled()) {
+            return false;
+        }
+
+        $subscription->cancel();
+
+        // Stripe keeps the last day with the items. Without them, use the renewal day we saved.
+        if ($subscription->ends_at === null) {
+            $subscription->update(['ends_at' => $subscription->renews_at ?? now()]);
+        }
+
+        return true;
+    }
+
+    /**
      * End every membership at once, so that nobody pays for an account that is gone.
      */
     public function endFor(User $user): void

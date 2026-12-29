@@ -28,8 +28,8 @@ export default function TopBar({ links }) {
     const { auth, brand, filters, search } = usePage().props;
 
     // The team looks through all profiles, members through the people they can meet.
-    const target = auth.can.reviewProfiles
-        ? { page: 'admin.reviews.index', field: 'search', placeholder: 'Name, email or town', value: search }
+    const target = auth.can.manageMembers
+        ? { page: 'admin.members.index', field: 'search', placeholder: 'Name, email or town', value: search }
         : auth.member?.isApproved && { page: 'members.index', field: 'keyword', placeholder: 'First name, town or job', value: filters?.keyword };
 
     const submit = (event) => {

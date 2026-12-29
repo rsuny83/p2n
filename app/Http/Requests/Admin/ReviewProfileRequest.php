@@ -14,7 +14,7 @@ class ReviewProfileRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->profile()->status !== ProfileStatus::Draft
+        return ! in_array($this->profile()->status, [ProfileStatus::Draft, ProfileStatus::Suspended], true)
             && ($this->user()->can('moderate photos') || blank($this->input('photos')));
     }
 

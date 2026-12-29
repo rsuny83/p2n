@@ -27,9 +27,14 @@ function Report({ report, isOpen }) {
                 </p>
                 {details && <blockquote className="mt-4 rounded-control bg-surface p-4 whitespace-pre-wrap">{details}</blockquote>}
                 {member.profileId && (
-                    <Link href={route('admin.reviews.show', member.profileId)} className="link-underline mt-5 inline-block text-primary">
-                        Open the profile and decide
-                    </Link>
+                    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+                        <Link href={route('admin.reviews.show', member.profileId)} className="link-underline text-primary">
+                            Open the profile
+                        </Link>
+                        <Link href={route('admin.members.index', { search: member.email })} className="link-underline text-primary">
+                            Suspend or remove
+                        </Link>
+                    </div>
                 )}
             </div>
             {isOpen ? (

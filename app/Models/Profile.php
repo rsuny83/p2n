@@ -82,6 +82,7 @@ class Profile extends Model implements HasMedia
             'consented_at' => 'datetime',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
     }
 

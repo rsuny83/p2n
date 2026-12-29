@@ -10,8 +10,8 @@ const figures = [
     { key: 'waiting', label: 'Waiting for review', icon: ClipboardDocumentCheckIcon, href: () => route('admin.reviews.index') },
     { key: 'newPhotos', label: 'New photos', icon: CameraIcon, href: () => route('admin.reviews.index') },
     { key: 'reports', label: 'Open reports', icon: FlagIcon, href: () => route('admin.reports.index') },
-    { key: 'approved', label: 'Approved members', icon: CheckBadgeIcon, href: () => route('admin.reviews.index', { show: 'approved' }) },
-    { key: 'unfinished', label: 'Unfinished profiles', icon: PencilSquareIcon },
+    { key: 'approved', label: 'Approved members', icon: CheckBadgeIcon, href: () => route('admin.members.index', { show: 'approved' }) },
+    { key: 'unfinished', label: 'Unfinished profiles', icon: PencilSquareIcon, href: () => route('admin.members.index', { show: 'draft' }) },
 ];
 
 export default function Dashboard({ firstName, counts: figuresNow, queue, signUps }) {

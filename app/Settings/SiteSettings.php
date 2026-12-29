@@ -47,6 +47,11 @@ class SiteSettings extends Settings
 
     public bool $email_messages;
 
+    /**
+     * Whether the team also gets an email about new profiles, reports and memberships. The bell shows them always.
+     */
+    public bool $email_team;
+
     public static function group(): string
     {
         return 'site';

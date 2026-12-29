@@ -25,6 +25,8 @@ class BlockController extends Controller
             $user->unfavorite($member->user);
             $member->user->unfavorite($user);
             $user->blockFriend($member->user);
+            $user->forgetNoticesAbout($member->user);
+            $member->user->forgetNoticesAbout($user);
         });
 
         return to_route('members.index')->with('status', "{$member->user->firstName()} is blocked. You no longer see each other. You can undo it in your settings.");

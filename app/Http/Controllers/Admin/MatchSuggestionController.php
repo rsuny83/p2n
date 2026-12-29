@@ -30,7 +30,7 @@ class MatchSuggestionController extends Controller
 
     public function index(Request $request): Response
     {
-        $search = $request->string('search')->trim()->limit(60, '')->toString();
+        $search = $this->text($request, 'search', 60);
         $member = $request->integer('member') === 0 ? null : $this->suggestable()->with(['user', 'media'])->find($request->integer('member'));
 
         return Inertia::render('Admin/Suggestions/Index', [
@@ -73,9 +73,7 @@ class MatchSuggestionController extends Controller
         MatchSuggestion::introduce($member, $match, $request->user(), $answers['note'] ?? null);
 
         foreach ([[$member, $match], [$match, $member]] as [$receiver, $suggested]) {
-            if ($this->site->email_interests && $receiver->email_interests) {
-                $receiver->user->notifyLater(MemberActivity::matchSuggested($suggested->user, $suggested));
-            }
+            $receiver->user->notifyLater(MemberActivity::matchSuggested($suggested->user, $suggested)->emailOnlyIf($this->site->email_interests && $receiver->email_interests));
         }
 
         return to_route('admin.suggestions.index', ['member' => $member->id])

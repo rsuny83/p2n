@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsMembers;
 use App\Models\Report;
+use App\Notifications\TeamAlert;
 use App\Services\Connections;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,14 @@ class ReportController extends Controller
         ], ['details.required_if' => 'Please tell us what happened.']);
         $member = $this->knownMember($request, $profile, new Connections($request->user()));
 
-        Report::updateOrCreate(
+        $saved = Report::updateOrCreate(
             ['reporter_id' => $request->user()->id, 'reported_id' => $member->user_id, 'handled_at' => null],
             ['details' => null, ...$report],
         );
+
+        if ($saved->wasRecentlyCreated) {
+            TeamAlert::reportReceived($saved)->send();
+        }
 
         return back()->with('status', "Thank you. Our team looks into it. {$member->user->firstName()} does not hear that it was you.");
     }

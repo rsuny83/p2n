@@ -8,9 +8,12 @@ use App\Models\MosquePartner;
 use App\Models\Profile;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Notifications\MembershipNews;
+use App\Notifications\TeamAlert;
 use App\Settings\MembershipSettings;
 use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -172,6 +175,25 @@ class MembershipTest extends TestCase
         $this->webhook('customer.subscription.deleted', FakeStripe::subscription(['status' => 'canceled']))->assertOk();
         $this->assertFalse($user->fresh()->isFullMember());
         $this->assertDatabaseCount('subscriptions', 1);
+    }
+
+    public function test_the_member_and_the_team_hear_once_what_happens_to_the_membership(): void
+    {
+        Notification::fake();
+        $member = $this->groom->user;
+        $member->forceFill(['stripe_id' => 'cus_test'])->save();
+        $superAdmin = User::factory()->create()->assignRole('super-admin');
+        $subjects = fn (): array => Notification::sent($member, MembershipNews::class)->pluck('subject')->all();
+
+        $this->webhook('customer.subscription.created', FakeStripe::subscription(['status' => 'incomplete']));
+        $this->assertSame([], $subjects());
+
+        foreach ([['active', 'updated'], ['active', 'updated'], ['past_due', 'updated'], ['past_due', 'updated'], ['active', 'updated'], ['canceled', 'deleted'], ['canceled', 'deleted']] as [$status, $event]) {
+            $this->webhook("customer.subscription.{$event}", FakeStripe::subscription(['status' => $status]))->assertOk();
+        }
+
+        $this->assertSame(['Your membership is open', 'We could not take your payment', 'Your membership has ended'], $subjects());
+        Notification::assertSentToTimes($superAdmin, TeamAlert::class, 1);
     }
 
     public function test_forged_messages_are_refused(): void

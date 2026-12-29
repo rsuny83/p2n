@@ -167,10 +167,18 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('messages', 1);
     }
 
+    public function test_taking_back_an_interest_stays_on_the_same_page(): void
+    {
+        $this->as($this->groom)->post(route('interests.store', $this->bride));
+
+        $this->from(route('members.show', $this->bride))->delete(route('interests.destroy', $this->bride))->assertRedirect(route('members.show', $this->bride));
+        $this->assertDatabaseEmpty('friendships');
+    }
+
     public function test_ending_the_contact_closes_the_conversation_for_both(): void
     {
         $this->connect();
-        $this->as($this->bride)->delete(route('interests.destroy', $this->groom))->assertRedirect();
+        $this->as($this->bride)->from(route('messages.show', $this->groom))->delete(route('interests.destroy', $this->groom))->assertRedirect(route('interests.index'));
 
         $this->get(route('messages.show', $this->groom))->assertNotFound();
         $this->as($this->groom)->post(route('messages.store', $this->bride), ['body' => 'Salam'])->assertNotFound();
@@ -228,10 +236,12 @@ class ContactTest extends TestCase
         $this->as($this->groom)->post(route('interests.store', $this->bride));
 
         app(SiteSettings::class)->fill(['email_interests' => false])->save();
-        $this->post(route('interests.store', $this->member('Hana Demo', 'female')));
+        $this->post(route('interests.store', $hana = $this->member('Hana Demo', 'female')));
 
         $this->assertDatabaseCount('friendships', 2);
-        Notification::assertNothingSent();
+        foreach ([$this->bride, $hana] as $member) {
+            Notification::assertSentTo($member->user, fn (MemberActivity $notice, array $channels): bool => $channels === ['database']);
+        }
     }
 
     public function test_reports_reach_the_team_who_can_close_them(): void

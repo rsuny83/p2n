@@ -3,12 +3,11 @@
 namespace App\Notifications;
 
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
 /**
  * Tells a member that the team suspended, reopened or removed the account.
  */
-class AccountDecision extends Notification
+class AccountDecision extends SiteNotification
 {
     private function __construct(public string $decision, public ?string $reason = null, public ?string $note = null) {}
 
@@ -28,11 +27,18 @@ class AccountDecision extends Notification
     }
 
     /**
+     * Nobody can open the bell of a closed account.
+     *
      * @return list<string>
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $this->decision === 'restored' ? parent::via($notifiable) : ['mail'];
+    }
+
+    protected function notice(object $notifiable): array
+    {
+        return ['icon' => 'account', 'title' => 'Your account is open again', 'url' => route('dashboard')];
     }
 
     public function toMail(object $notifiable): MailMessage

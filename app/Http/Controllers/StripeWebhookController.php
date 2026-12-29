@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MembershipPlan;
+use App\Enums\ProfileStatus;
 use App\Models\Subscription;
+use App\Notifications\MembershipNews;
+use App\Notifications\TeamAlert;
 use App\Settings\MembershipSettings;
+use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -48,15 +52,62 @@ class StripeWebhookController extends WebhookController
 
     protected function handleCustomerSubscriptionCreated(array $payload): Response
     {
-        return tap(parent::handleCustomerSubscriptionCreated($payload), fn () => $this->storeDetails($payload['data']['object']));
+        return $this->tellNews($payload, fn (): Response => tap(parent::handleCustomerSubscriptionCreated($payload), fn () => $this->storeDetails($payload['data']['object'])));
     }
 
     protected function handleCustomerSubscriptionUpdated(array $payload): Response
     {
-        parent::handleCustomerSubscriptionUpdated($payload);
-        $this->storeDetails($payload['data']['object']);
+        return $this->tellNews($payload, function () use ($payload): Response {
+            parent::handleCustomerSubscriptionUpdated($payload);
+            $this->storeDetails($payload['data']['object']);
 
-        return $this->successMethod();
+            return $this->successMethod();
+        });
+    }
+
+    protected function handleCustomerSubscriptionDeleted(array $payload): Response
+    {
+        $subscription = Subscription::with('user.profile')->firstWhere('stripe_id', $payload['data']['object']['id']);
+        $isNews = $subscription !== null && ! $subscription->ended();
+        $response = parent::handleCustomerSubscriptionDeleted($payload);
+
+        if ($isNews && $subscription->user?->profile?->status !== ProfileStatus::Suspended) {
+            $subscription->user?->notifyLater(MembershipNews::ended());
+        }
+
+        return $response;
+    }
+
+    /**
+     * Compare the membership before and after a message of Stripe, and tell the member what is new. Stripe repeats itself, we do not.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  Closure(): Response  $handle
+     */
+    private function tellNews(array $payload, Closure $handle): Response
+    {
+        $stripeId = $payload['data']['object']['id'];
+        $before = Subscription::firstWhere('stripe_id', $stripeId);
+        $response = $handle();
+        $after = Subscription::with('user')->firstWhere('stripe_id', $stripeId);
+
+        $news = match (true) {
+            $after === null => null,
+            $after->stripe_status === 'active' && in_array($before?->stripe_status, [null, 'incomplete'], true) => MembershipNews::started($after),
+            $after->stripe_status === 'past_due' && $before?->stripe_status !== 'past_due' => MembershipNews::paymentFailed(),
+            $after->onGracePeriod() && $before !== null && $before->ends_at === null => MembershipNews::cancelled($after),
+            default => null,
+        };
+
+        if ($news !== null) {
+            $after->user?->notifyLater($news);
+        }
+
+        if ($after?->user !== null && $after->stripe_status === 'active' && in_array($before?->stripe_status, [null, 'incomplete'], true)) {
+            TeamAlert::membershipStarted($after->user, $after->plan?->label() ?? 'Membership')->send();
+        }
+
+        return $response;
     }
 
     /**

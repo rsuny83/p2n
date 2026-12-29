@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PhotoStatus;
+use App\Enums\ProfileStatus;
 use App\Http\Requests\StoreProfilePhotoRequest;
 use App\Models\Profile;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class ProfilePhotoController extends Controller
     {
         $profile = $request->user()->profile;
         $uuid = (string) Str::uuid();
+        $isWaiting = Profile::waitingForReview()->whereKey($profile->id)->exists();
 
         try {
             $profile->addMediaFromRequest('photo')
@@ -52,6 +54,10 @@ class ProfilePhotoController extends Controller
             $profile->photos()->where('uuid', $uuid)->first()?->delete();
 
             throw ValidationException::withMessages(['photo' => 'We could not process this photo. Please try another one.']);
+        }
+
+        if (! $isWaiting && $profile->status === ProfileStatus::Approved) {
+            $profile->alertTeam();
         }
 
         return back();

@@ -39,6 +39,7 @@ class MessageController extends Controller
 
         $chat = $conversations->with($partner, $limit);
         $conversations->markAsRead($partner);
+        $request->user()->unreadNotifications()->where('data->icon', 'message')->where('data->about', $partner->user_id)->update(['read_at' => now()]);
 
         return Inertia::render('Messages/Index', [
             'partner' => $conversations->partner($partner),
@@ -65,9 +66,9 @@ class MessageController extends Controller
             return $conversations->send($partner, $body);
         });
 
-        // One email for a row of messages, not one for each.
-        if ($hadReadAll && $site->email_messages && $partner->email_messages) {
-            $partner->user->notifyLater(MemberActivity::messageReceived($user, $user->profile));
+        // One notice for a row of messages, not one for each.
+        if ($hadReadAll) {
+            $partner->user->notifyLater(MemberActivity::messageReceived($user, $user->profile)->emailOnlyIf($site->email_messages && $partner->email_messages));
         }
 
         return back();

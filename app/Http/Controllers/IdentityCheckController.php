@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\IdentityKind;
 use App\Enums\IdentityStatus;
+use App\Enums\ProfileStatus;
 use App\Models\IdentityCheck;
 use App\Models\Profile;
 use App\Settings\SiteSettings;
@@ -50,7 +51,18 @@ class IdentityCheckController extends Controller
             'picture.*' => 'Please choose a JPG, PNG or WebP picture.',
         ]);
 
+        $isAskedAgain = $profile->identityCheck?->status === IdentityStatus::Rejected;
+        $wasWaiting = $profile->identityCheck?->status === IdentityStatus::Waiting;
         IdentityCheck::send($profile, IdentityKind::from($answers['kind']), $request->file('picture'));
+
+        // The team sent both back together, so the new picture also brings the profile back to its list.
+        if ($isAskedAgain && $profile->status === ProfileStatus::Rejected) {
+            $profile->sendForReview()->save();
+        }
+
+        if (! $wasWaiting && $profile->status === ProfileStatus::Pending) {
+            $profile->unsetRelation('identityCheck')->alertTeam();
+        }
 
         return to_route('identity-check.show')->with('status', 'Received. Our team looks at it together with your profile.');
     }

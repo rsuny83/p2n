@@ -116,6 +116,28 @@ class IdentityCheckTest extends TestCase
         $this->sendPicture()->assertSessionHasNoErrors();
     }
 
+    public function test_a_new_picture_brings_a_profile_back_that_was_refused_with_it(): void
+    {
+        $this->sendPicture();
+        $this->actingAsAdmin();
+        $this->decide(['decision' => 'rejected', 'identity' => 'rejected', 'reason' => 'The code is not readable.'])->assertSessionHasNoErrors();
+        $this->assertSame(ProfileStatus::Rejected, $this->profile->fresh()->status);
+
+        $this->sendPicture()->assertSessionHasNoErrors();
+
+        $this->assertSame(ProfileStatus::Pending, $this->profile->fresh()->status);
+        $this->assertNull($this->profile->fresh()->rejection_reason);
+        $this->actingAsAdmin()->get(route('admin.reviews.index'))->assertInertia(fn (AssertableInertia $page) => $page->where('profiles.data.0.id', $this->profile->id));
+    }
+
+    public function test_the_first_picture_does_not_answer_what_the_team_asked_about_the_profile(): void
+    {
+        $this->profile->forceFill(['status' => ProfileStatus::Rejected, 'rejection_reason' => 'Please write more.'])->save();
+        $this->sendPicture()->assertSessionHasNoErrors();
+
+        $this->assertSame(ProfileStatus::Rejected, $this->profile->fresh()->status);
+    }
+
     public function test_the_super_admin_can_switch_the_rule_off(): void
     {
         app(SiteSettings::class)->fill(['require_identity_check' => false])->save();

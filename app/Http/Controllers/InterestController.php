@@ -37,7 +37,7 @@ class InterestController extends Controller
         ];
         $visible = Profile::visibleTo($user->profile)->whereIn('user_id', collect($lists)->flatten()->unique())->pluck('user_id');
         $lists = array_map(fn ($ids) => $ids->intersect($visible)->values(), $lists);
-        $tab = array_key_exists($request->string('show')->toString(), $lists) ? $request->query('show') : 'received';
+        $tab = array_key_exists($this->text($request, 'show'), $lists) ? $request->query('show') : 'received';
 
         $members = Profile::with(['user', 'media'])
             ->whereIn('user_id', $lists[$tab]->forPage($request->integer('page', 1), self::PerPage))
@@ -78,9 +78,7 @@ class InterestController extends Controller
                     RateLimiter::hit($today, 86400);
                     $user->befriend($member->user);
 
-                    if ($this->site->email_interests && $member->email_interests) {
-                        $member->user->notifyLater(MemberActivity::interestReceived($user));
-                    }
+                    $member->user->notifyLater(MemberActivity::interestReceived($user)->emailOnlyIf($this->site->email_interests && $member->email_interests));
 
                     return "{$name} can now see your interest.";
                 default:
@@ -117,30 +115,34 @@ class InterestController extends Controller
         $user = $request->user();
         $member = Profile::with('user')->findOrFail($profile);
 
-        $message = (new Connections($user))->change($member, function (Connections $connections) use ($user, $member): string {
+        $hasEnded = false;
+
+        $message = (new Connections($user))->change($member, function (Connections $connections) use ($user, $member, &$hasEnded): string {
             $status = $connections->statusWith($member);
+            $hasEnded = $status === InterestStatus::Mutual;
 
             if ($status !== InterestStatus::Sent && $status !== InterestStatus::Mutual) {
                 return 'Nothing has changed.';
             }
 
             $user->unfriend($member->user);
+            $user->forgetNoticesAbout($member->user);
+            $member->user->forgetNoticesAbout($user);
 
             return $status === InterestStatus::Sent
                 ? 'Your interest is taken back.'
                 : "The contact with {$member->user->firstName()} has ended. You can no longer write to each other.";
         });
 
-        return to_route('interests.index')->with('status', $message);
+        // The conversation is closed now, so there may be no page to go back to.
+        return ($hasEnded ? to_route('interests.index') : back())->with('status', $message);
     }
 
     private function accept(User $user, Profile $member): string
     {
         $user->acceptFriendRequest($member->user);
 
-        if ($this->site->email_interests && $member->email_interests) {
-            $member->user->notifyLater(MemberActivity::interestAccepted($user, $user->profile));
-        }
+        $member->user->notifyLater(MemberActivity::interestAccepted($user, $user->profile)->emailOnlyIf($this->site->email_interests && $member->email_interests));
 
         return "Your interest is mutual, alhamdulillah. You and {$member->user->firstName()} can now write to each other.";
     }

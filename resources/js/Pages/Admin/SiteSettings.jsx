@@ -123,6 +123,17 @@ export default function SiteSettings({ settings, factors, status }) {
                                 />
                             </div>
                         </Section>
+                        <Section title="Emails to the team">
+                            <div className="sm:col-span-2">
+                                <Toggle
+                                    id="email_team"
+                                    label="Email the team"
+                                    hint="About new profiles, reports and paid memberships. The bell shows them always."
+                                    checked={data.email_team}
+                                    onChange={(checked) => setData('email_team', checked)}
+                                />
+                            </div>
+                        </Section>
                     </div>
                     <Panel title="Match score">
                         <p className="-mt-2 mb-5">

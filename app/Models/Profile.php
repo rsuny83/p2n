@@ -6,6 +6,7 @@ use App\Enums\IdentityStatus;
 use App\Enums\InterestStatus;
 use App\Enums\PhotoStatus;
 use App\Enums\ProfileStatus;
+use App\Notifications\TeamAlert;
 use App\Services\Connections;
 use App\Settings\SiteSettings;
 use Database\Factories\ProfileFactory;
@@ -267,14 +268,35 @@ class Profile extends Model implements HasMedia
     public function saveAndReview(): void
     {
         $hasNewAnswers = array_diff(array_keys($this->getDirty()), ['photo_privacy']) !== [];
+        $wasWaiting = $this->status === ProfileStatus::Pending;
 
         if ($this->nextStep() === null && ($hasNewAnswers || $this->status === ProfileStatus::Draft)) {
-            $this->status = ProfileStatus::Pending;
-            $this->submitted_at = now();
-            $this->rejection_reason = null;
+            $this->sendForReview();
         }
 
         $this->save();
+
+        if (! $wasWaiting && $this->status === ProfileStatus::Pending) {
+            $this->alertTeam();
+        }
+    }
+
+    /**
+     * Tell the team that this profile is ready to be read. Before the identity check there is nothing to decide.
+     */
+    public function alertTeam(): void
+    {
+        if (! $this->needsIdentityCheck() || $this->identityCheck?->status === IdentityStatus::Waiting) {
+            TeamAlert::profileWaiting($this)->send();
+        }
+    }
+
+    /**
+     * Put the profile on the list of the team. Does not save it.
+     */
+    public function sendForReview(): static
+    {
+        return $this->forceFill(['status' => ProfileStatus::Pending, 'submitted_at' => now(), 'rejection_reason' => null]);
     }
 
     /**

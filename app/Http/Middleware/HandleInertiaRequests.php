@@ -12,6 +12,8 @@ use App\Services\Conversations;
 use App\Settings\BrandSettings;
 use App\Settings\MembershipSettings;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Arr;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -50,6 +52,7 @@ class HandleInertiaRequests extends Middleware
                 'isFull' => (bool) $request->user()?->isFullMember(),
             ],
             'waiting' => fn (): array => $this->countsFor($request->user()),
+            'notices' => fn (): array => $this->noticesFor($request->user()),
             'auth' => [
                 'user' => ($user = $request->user()) === null ? null : [
                     ...$user->only('id', 'name', 'email', 'email_verified_at'),
@@ -72,6 +75,24 @@ class HandleInertiaRequests extends Middleware
                     'manageSettings' => (bool) $request->user()?->can('manage settings'),
                 ],
             ],
+        ];
+    }
+
+    /**
+     * The latest news behind the bell.
+     *
+     * @return array{unread: int, latest: list<array<string, mixed>>}
+     */
+    private function noticesFor(?User $user): array
+    {
+        return [
+            'unread' => $user?->unreadNotifications()->count() ?? 0,
+            'latest' => $user?->notifications()->limit(8)->get()->map(fn (DatabaseNotification $notice): array => [
+                'id' => $notice->id,
+                ...Arr::only($notice->data, ['icon', 'title', 'url']),
+                'isNew' => $notice->read_at === null,
+                'when' => $notice->created_at->diffForHumans(),
+            ])->all() ?? [],
         ];
     }
 

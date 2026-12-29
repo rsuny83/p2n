@@ -4,12 +4,11 @@ namespace App\Notifications;
 
 use App\Enums\ProfileStatus;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 
 /**
  * Tells a member the result of a review. The decision is null when only photos or the identity check were judged.
  */
-class ProfileReviewed extends Notification
+class ProfileReviewed extends SiteNotification
 {
     public function __construct(
         public ?ProfileStatus $decision,
@@ -17,14 +16,6 @@ class ProfileReviewed extends Notification
         public ?string $reason = null,
         public bool $needsNewIdentity = false,
     ) {}
-
-    /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
-    }
 
     public function toMail(object $notifiable): MailMessage
     {
@@ -59,5 +50,12 @@ class ProfileReviewed extends Notification
         return $this->decision === ProfileStatus::Rejected || $this->rejectedPhotos > 0
             ? $message->action('Update my profile', route('my-profile.edit'))
             : $message->action('Open my dashboard', route('dashboard'));
+    }
+
+    protected function notice(object $notifiable): array
+    {
+        $mail = $this->toMail($notifiable);
+
+        return ['icon' => 'review', 'title' => $mail->subject, 'url' => $mail->actionUrl];
     }
 }

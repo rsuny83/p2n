@@ -27,6 +27,7 @@ class UpdateSiteSettingsRequest extends FormRequest
             'interests_per_day' => ['required', 'integer', 'between:1,100'],
             'email_interests' => ['required', 'boolean'],
             'email_messages' => ['required', 'boolean'],
+            'email_team' => ['required', 'boolean'],
             'minimum_match_score' => ['required', 'integer', 'between:0,100'],
             'match_weights' => ['required', "array:{$factors}", "required_array_keys:{$factors}", function (string $attribute, mixed $weights, Closure $fail): void {
                 if (is_array($weights) && array_sum(array_filter($weights, is_numeric(...))) <= 0) {

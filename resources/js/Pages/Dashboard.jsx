@@ -22,7 +22,7 @@ const bannerFor = (profile, matchCount) => {
         return { text: 'Your account is ready.', label: 'Open account settings', href: route('profile.edit') };
     }
 
-    if (profile.status === 'pending' && ['missing', 'rejected'].includes(profile.identity)) {
+    if ((profile.status === 'pending' && profile.identity === 'missing') || (['pending', 'rejected'].includes(profile.status) && profile.identity === 'rejected')) {
         return {
             text: profile.identity === 'missing' ? 'One last step before our team can approve you: show that it is really you.' : 'We need a new picture for your identity check.',
             label: 'Show that it is me',

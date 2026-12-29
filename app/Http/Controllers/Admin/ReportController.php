@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Notifications\AccountNotice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -44,7 +45,12 @@ class ReportController extends Controller
     {
         $note = $request->validate(['team_note' => ['nullable', 'string', 'max:1000']])['team_note'] ?? null;
 
+        $isFirstAnswer = $report->handled_at === null;
         $report->forceFill(['team_note' => $note, 'handled_by' => $request->user()->id, 'handled_at' => now()])->save();
+
+        if ($isFirstAnswer) {
+            $report->reporter->notifyLater(AccountNotice::reportHandled());
+        }
 
         return back()->with('status', 'The report is closed.');
     }

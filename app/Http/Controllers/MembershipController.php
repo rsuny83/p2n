@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\MembershipPlan;
 use App\Enums\ProfileStatus;
 use App\Models\DiscountCode;
+use App\Notifications\MembershipNews;
 use App\Services\Memberships;
 use App\Settings\MembershipSettings;
 use Illuminate\Http\RedirectResponse;
@@ -26,15 +27,17 @@ class MembershipController extends Controller
     {
         $user = $request->user();
 
-        if ($request->filled('paid')) {
-            $this->memberships->finish($user, $request->string('paid')->limit(255, '')->toString());
+        $paidSession = $this->text($request, 'paid');
+
+        if ($paidSession !== '') {
+            $this->memberships->finish($user, $paidSession);
 
             return to_route('membership.show')->with('status', $user->refresh()->subscribed()
                 ? 'Payment received, alhamdulillah. Your membership is open.'
                 : 'Your payment is being processed. Your membership opens as soon as Stripe confirms it.');
         }
 
-        $typedCode = $request->string('code')->limit(30, '')->toString();
+        $typedCode = $this->text($request, 'code', 30);
         $code = $typedCode === '' ? null : DiscountCode::usable($typedCode);
         $discount = $this->memberships->discountFor($user, $code);
         $subscription = $user->subscription();
@@ -117,8 +120,12 @@ class MembershipController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $this->memberships->stopRenewal($request->user());
+        $isCancelled = $this->memberships->stopRenewal($request->user());
         $subscription = $request->user()->subscription();
+
+        if ($isCancelled) {
+            $request->user()->notifyLater(MembershipNews::cancelled($subscription));
+        }
 
         return back()->with('status', $subscription?->ends_at === null
             ? 'You have no membership to cancel.'

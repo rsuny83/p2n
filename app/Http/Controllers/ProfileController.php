@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Profile;
+use App\Models\User;
+use App\Notifications\AccountNotice;
 use App\Services\Memberships;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -44,13 +47,24 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user()->fill($request->validated());
+        $oldEmail = $user->getOriginal('email');
+        $hasNewEmail = $user->isDirty('email');
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($hasNewEmail) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
+
+        if ($hasNewEmail) {
+            $notice = AccountNotice::emailChanged($user->email);
+
+            // The old address hears of it too, in case it was somebody else.
+            User::sendLater(fn () => Notification::route('mail', $oldEmail)->notify($notice));
+            User::sendLater(fn () => $user->sendEmailVerificationNotification());
+            $user->notifyLater((clone $notice)->emailOnlyIf(false));
+        }
 
         return Redirect::route('profile.edit');
     }

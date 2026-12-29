@@ -94,8 +94,8 @@ class MatchSuggestionTest extends TestCase
 
         $this->suggest();
 
-        Notification::assertNotSentTo($this->groom->user, MemberActivity::class);
-        Notification::assertSentTo($this->bride->user, MemberActivity::class);
+        Notification::assertSentTo($this->groom->user, fn (MemberActivity $notice, array $channels): bool => $channels === ['database']);
+        Notification::assertSentTo($this->bride->user, fn (MemberActivity $notice, array $channels): bool => $channels === ['database', 'mail']);
     }
 
     public function test_the_same_or_an_unsuitable_pair_cannot_be_suggested(): void

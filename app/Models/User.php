@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Memberships;
 use App\Settings\MembershipSettings;
+use Closure;
 use Cmgmyr\Messenger\Models\Thread;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -42,6 +44,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 $subscription->delete();
             });
 
+            $user->notifications()->delete();
+            DatabaseNotification::where('data->about', $user->id)->delete();
+
             // Through the model, so that the photo files go too.
             $user->profile()->first()?->delete();
 
@@ -68,18 +73,31 @@ class User extends Authenticatable implements MustVerifyEmail
         return ! app(MembershipSettings::class)->is_required || $this->subscribed();
     }
 
+    public function notifyLater(Notification $notification): void
+    {
+        self::sendLater(fn () => $this->notify($notification));
+    }
+
     /**
      * Send an email after the page has been answered, so nobody waits for the mail server. A failed one is only logged.
      */
-    public function notifyLater(Notification $notification): void
+    public static function sendLater(Closure $send): void
     {
-        defer(function () use ($notification): void {
+        defer(function () use ($send): void {
             try {
-                $this->notify($notification);
+                $send();
             } catch (TransportExceptionInterface $exception) {
                 report($exception);
             }
         });
+    }
+
+    /**
+     * Take what is behind the bell about somebody away, because its links no longer work.
+     */
+    public function forgetNoticesAbout(User $member): void
+    {
+        $this->notifications()->where('data->about', $member->id)->delete();
     }
 
     public function roleLabel(): string

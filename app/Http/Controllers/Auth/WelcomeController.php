@@ -65,7 +65,7 @@ class WelcomeController extends Controller
 
     private function isOpen(Request $request, User $user): bool
     {
-        return $request->hasValidSignature() && hash_equals(self::keyFor($user), $request->string('key')->toString());
+        return $request->hasValidSignature() && hash_equals(self::keyFor($user), $this->text($request, 'key'));
     }
 
     private function expired(): RedirectResponse

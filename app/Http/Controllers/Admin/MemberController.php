@@ -22,10 +22,10 @@ class MemberController extends Controller
 
     public function index(Request $request): Response
     {
-        $search = $request->string('search')->trim()->limit(60, '')->toString();
+        $search = $this->text($request, 'search', 60);
         $members = Profile::query()->when($search !== '', fn ($query) => $query->matchingForTeam($search));
         $counts = $members->clone()->toBase()->groupBy('status')->selectRaw('status, count(*) as total')->pluck('total', 'status');
-        $show = ProfileStatus::tryFrom($request->string('show')->toString());
+        $show = ProfileStatus::tryFrom($this->text($request, 'show'));
         $mayModeratePhotos = $request->user()->can('moderate photos');
 
         return Inertia::render('Admin/Members/Index', [

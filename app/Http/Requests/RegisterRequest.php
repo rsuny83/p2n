@@ -17,7 +17,9 @@ class RegisterRequest extends FormRequest
         return [
             'gender' => ['required', Rule::in(array_keys(config('profile.options.gender')))],
             'date_of_birth' => [
+                'bail',
                 'required',
+                'string',
                 'date_format:Y-m-d',
                 'before_or_equal:'.today()->subYears(config('profile.minimum_age'))->toDateString(),
                 'after:'.today()->subYears(config('profile.maximum_age') + 1)->toDateString(),

@@ -76,7 +76,7 @@ function StepForm({ step, profile, summary, photos, ...questionProps }) {
             <form onSubmit={submit} className="grid gap-7" noValidate>
                 <AnswerMeter answered={required.length - missing.length} total={required.length} />
 
-                <ProfileQuestions {...{ step, data, answer, errors, ...questionProps }} gender={profile.gender} photos={photos} />
+                <ProfileQuestions {...questionProps} {...{ step, data, answer, errors }} gender={profile.gender} photos={photos} />
 
                 <div className="flex items-center justify-between gap-4 border-t border-ink/10 pt-6">
                     <Link href={previous ? route('profile-builder.edit', previous) : route('dashboard')} className="link-underline text-primary">

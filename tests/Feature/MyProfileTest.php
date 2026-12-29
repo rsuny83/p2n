@@ -76,6 +76,15 @@ class MyProfileTest extends TestCase
         ]))->assertSessionHasErrors(['date_of_birth', 'city', 'education', 'prayer', 'photo_privacy', 'about_me']);
     }
 
+    public function test_a_birthday_that_is_not_a_text_is_refused(): void
+    {
+        $this->actingAs(Profile::factory()->approved()->create()->user);
+
+        foreach ([1.0E+20, ['1990-01-01']] as $birthday) {
+            $this->putJson(route('my-profile.update'), ['date_of_birth' => $birthday])->assertJsonValidationErrorFor('date_of_birth');
+        }
+    }
+
     public function test_a_hidden_profile_disappears_and_can_come_back(): void
     {
         $bride = Profile::factory()->approved()->create(['gender' => 'female']);

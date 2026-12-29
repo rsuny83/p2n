@@ -22,7 +22,9 @@ class StorePaperRegistrationRequest extends UpdateProfileStepRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['email' => Str::lower($this->string('email')->trim()->toString())]);
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => Str::lower(trim($this->input('email')))]);
+        }
     }
 
     /**

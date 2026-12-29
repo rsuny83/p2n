@@ -23,7 +23,7 @@ class ProfileReviewController extends Controller
 {
     public function index(Request $request): Response
     {
-        $search = $request->string('search')->trim()->limit(60, '')->toString();
+        $search = $this->text($request, 'search', 60);
         $lists = [
             'waiting' => Profile::waitingForReview(),
             'approved' => Profile::where('status', ProfileStatus::Approved),
@@ -37,7 +37,7 @@ class ProfileReviewController extends Controller
         $counts = array_map(fn (Builder $list): int => $list->count(), $lists);
 
         // A search opens on the first list that has somebody in it.
-        $filter = array_key_exists($request->string('show')->toString(), $lists)
+        $filter = array_key_exists($this->text($request, 'show'), $lists)
             ? $request->query('show')
             : ($search === '' ? 'waiting' : array_key_first(array_filter($counts)) ?? 'waiting');
 

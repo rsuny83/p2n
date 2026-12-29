@@ -48,6 +48,10 @@ class ReviewProfileRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                if ($validator->errors()->has('version')) {
+                    return;
+                }
+
                 if ((int) $this->input('version') !== $this->profile()->updated_at->getTimestamp()) {
                     $validator->errors()->add('decision', 'The member changed this profile while you were reading. Reload the page and look again.');
                 } elseif (blank($this->input('decision')) && blank($this->input('photos')) && blank($this->input('identity'))) {

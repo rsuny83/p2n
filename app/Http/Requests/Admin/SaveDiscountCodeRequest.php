@@ -15,7 +15,9 @@ class SaveDiscountCodeRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['code' => DiscountCode::clean($this->string('code')->toString())]);
+        if (is_string($this->input('code'))) {
+            $this->merge(['code' => DiscountCode::clean($this->input('code'))]);
+        }
     }
 
     /**

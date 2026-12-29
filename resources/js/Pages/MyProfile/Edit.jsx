@@ -41,7 +41,7 @@ export default function Edit({ profile: { gender, ...answers }, photos, cities, 
     const part = (step) => (
         <div id={step} className="grid scroll-mt-24">
             <Panel title={signUpSteps[step]}>
-                <ProfileQuestions {...{ step, gender, data, answer, errors, photos, ...questionProps }} />
+                <ProfileQuestions {...questionProps} {...{ step, gender, data, answer, errors, photos }} />
             </Panel>
         </div>
     );

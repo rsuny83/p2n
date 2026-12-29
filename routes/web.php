@@ -36,6 +36,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchPreviewController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SuggestionController;
 use App\Models\Page;
@@ -54,6 +55,9 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/join/{code}', JoinController::class)->name('join');
 Route::view('/terms', 'pages.legal')->name('terms');
 Route::view('/privacy', 'pages.legal')->name('privacy');
+
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 

@@ -14,7 +14,7 @@ use Inertia\Response;
 
 class BrandSettingsController extends Controller
 {
-    private const array Images = ['logo', 'favicon', 'hero_image'];
+    private const array Images = ['logo', 'favicon', 'hero_image', 'share_image'];
 
     public function edit(BrandSettings $brand): Response
     {
@@ -24,6 +24,7 @@ class BrandSettingsController extends Controller
                 'logo' => $brand->logoUrl(),
                 'favicon' => $brand->faviconUrl(),
                 'hero_image' => $brand->heroImageUrl(),
+                'share_image' => $brand->shareImageUrl(),
             ],
             'bannerPhotos' => array_map(fn (string $photo): array => ['name' => $photo, 'url' => asset("uploads/{$photo}")], $brand->banner_photos),
             'maximumBannerPhotos' => config('brand.maximum_banner_photos'),

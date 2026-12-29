@@ -21,6 +21,7 @@ class UpdateSiteSettingsRequest extends FormRequest
 
         return [
             'require_email_verification' => ['required', 'boolean'],
+            'allow_search_engines' => ['required', 'boolean'],
             'require_identity_check' => ['required', 'boolean'],
             'maximum_photos' => ['required', 'integer', 'between:1,10'],
             'interests_per_day' => ['required', 'integer', 'between:1,100'],

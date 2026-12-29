@@ -42,6 +42,7 @@ const images = {
     logo: ['Logo', 'PNG, JPG or WebP, up to 1 MB', 'image/png,image/jpeg,image/webp'],
     favicon: ['Favicon', 'Square PNG, up to 256 KB', 'image/png'],
     hero_image: ['Home page photo', 'JPG, PNG or WebP, up to 2 MB', 'image/png,image/jpeg,image/webp'],
+    share_image: ['Picture for shared links', 'Seen in WhatsApp and social media. JPG or PNG, 1200 by 630 pixels, up to 1 MB', 'image/png,image/jpeg'],
 };
 
 const contacts = {
@@ -77,6 +78,7 @@ export default function BrandSettings({
         logo: null,
         favicon: null,
         hero_image: null,
+        share_image: null,
         remove: [],
         new_banner_photos: [],
         removed_banner_photos: [],
@@ -242,7 +244,7 @@ export default function BrandSettings({
                     <div className="page-stack">
                         <Section title="Images">
                             {Object.entries(images).map(([name, [label, hint, accept]]) => (
-                                <div key={name} className="last:sm:col-span-2">
+                                <div key={name}>
                                     <InputLabel htmlFor={name} value={label} />
                                     {currentImages[name] && (
                                         <img src={currentImages[name]} alt="" className="mt-2 h-20 w-auto rounded-control border border-ink/10 bg-surface p-2" />

@@ -22,10 +22,25 @@
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:type" content="website">
-        <meta property="og:image" content="{{ asset('images/logo-full.png') }}">
+        <meta property="og:site_name" content="{{ $brand->site_name }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:locale" content="en_GB">
+        <meta property="og:image" content="{{ $brand->shareImageUrl() }}">
+        <meta name="twitter:card" content="summary_large_image">
         <link rel="canonical" href="{{ url()->current() }}">
-        @if ($noindex)
+        @if ($noindex || ! app(App\Settings\SiteSettings::class)->allow_search_engines)
             <meta name="robots" content="noindex">
+        @endif
+        @if (request()->routeIs('home'))
+            <script type="application/ld+json">{!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'Organization',
+                'name' => $brand->site_name,
+                'url' => route('home'),
+                'logo' => $brand->logoUrl(),
+                'slogan' => $brand->tagline,
+                'sameAs' => array_values($brand->socialLinks()),
+            ], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) !!}</script>
         @endif
         @include('partials.brand-head')
         @vite(['resources/css/app.css', 'resources/js/site.js'])

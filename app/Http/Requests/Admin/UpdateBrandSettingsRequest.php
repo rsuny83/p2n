@@ -59,13 +59,14 @@ class UpdateBrandSettingsRequest extends FormRequest
             'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=2000,max_height=2000'],
             'favicon' => ['nullable', 'image', 'mimes:png', 'max:256', 'dimensions:ratio=1,max_width=512'],
             'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,webp,png', 'max:2048', 'dimensions:max_width=4000,max_height=4000'],
+            'share_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:1024', 'dimensions:min_width=600,min_height=315,max_width=2400,max_height=1260'],
             'show_banner_photos' => ['boolean'],
             'removed_banner_photos' => ['array'],
             'removed_banner_photos.*' => ['string'],
             'new_banner_photos' => ['array', 'max:'.max(0, config('brand.maximum_banner_photos') - count($keptPhotos))],
             'new_banner_photos.*' => ['image', 'mimes:jpg,jpeg,webp,png', 'max:2048', 'dimensions:min_width=1000,max_width=5000,max_height=5000'],
             'remove' => ['array'],
-            'remove.*' => ['string', Rule::in(['logo', 'favicon', 'hero_image'])],
+            'remove.*' => ['string', Rule::in(['logo', 'favicon', 'hero_image', 'share_image'])],
         ];
     }
 

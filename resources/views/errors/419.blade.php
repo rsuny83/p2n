@@ -1,0 +1,1 @@
+<x-error-page code="419" title="This page was open too long" button="Try again" :href="url()->previous()">For your safety, forms expire after a while. Open the page again and send it once more.</x-error-page>

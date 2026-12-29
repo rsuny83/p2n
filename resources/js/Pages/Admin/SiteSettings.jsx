@@ -43,6 +43,17 @@ export default function SiteSettings({ settings, factors, status }) {
 
                 <div className="page-columns">
                     <div className="page-stack">
+                        <Section title="Search engines">
+                            <div className="sm:col-span-2">
+                                <Toggle
+                                    id="allow_search_engines"
+                                    label="Google may show this site"
+                                    hint="Switch this on when the site goes live on its own address. Members and their profiles are never listed."
+                                    checked={data.allow_search_engines}
+                                    onChange={(checked) => setData('allow_search_engines', checked)}
+                                />
+                            </div>
+                        </Section>
                         <Section title="Joining">
                             <div className="sm:col-span-2">
                                 <Toggle

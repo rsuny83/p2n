@@ -34,6 +34,11 @@ class BrandSettings extends Settings
 
     public ?string $hero_image;
 
+    /**
+     * Shown when somebody shares a link in WhatsApp or on social media.
+     */
+    public ?string $share_image;
+
     public bool $show_banner_photos;
 
     /**
@@ -86,6 +91,11 @@ class BrandSettings extends Settings
     public function heroImageUrl(): ?string
     {
         return $this->hero_image ? asset("uploads/{$this->hero_image}") : null;
+    }
+
+    public function shareImageUrl(): string
+    {
+        return asset($this->share_image ? "uploads/{$this->share_image}" : 'images/share.jpg');
     }
 
     /**

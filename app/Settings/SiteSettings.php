@@ -12,6 +12,11 @@ class SiteSettings extends Settings
     public bool $require_email_verification;
 
     /**
+     * Whether Google and others may list the site.
+     */
+    public bool $allow_search_engines;
+
+    /**
      * Whether the team must see a photo ID or a selfie before it can approve a new member.
      */
     public bool $require_identity_check;

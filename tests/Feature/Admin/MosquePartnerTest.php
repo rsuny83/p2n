@@ -23,7 +23,6 @@ class MosquePartnerTest extends TestCase
         $this->post(route('admin.mosques.store'), $this->answers())->assertForbidden();
         $this->put(route('admin.mosques.update', $mosque), $this->answers())->assertForbidden();
         $this->delete(route('admin.mosques.destroy', $mosque))->assertForbidden();
-        $this->get(route('admin.mosques.poster', $mosque))->assertForbidden();
         $this->get(route('admin.mosques.qr-code', [$mosque, 'svg']))->assertForbidden();
 
         $this->assertModelExists($mosque);
@@ -122,12 +121,11 @@ class MosquePartnerTest extends TestCase
         $this->assertNull($profile->user->fresh()->mosque_partner_id);
     }
 
-    public function test_the_team_gets_a_poster_and_qr_codes(): void
+    public function test_the_team_gets_qr_codes(): void
     {
-        $mosque = MosquePartner::factory()->create(['name' => 'Masjid <b>An-Noor</b>']);
+        $mosque = MosquePartner::factory()->create();
         $this->actingAsAdmin();
 
-        $this->get(route('admin.mosques.poster', $mosque))->assertOk()->assertSee('Masjid <b>An-Noor</b> invites you');
         $this->get(route('admin.mosques.qr-code', [$mosque, 'svg']))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->assertSee('<svg', false);
 
         $png = $this->get(route('admin.mosques.qr-code', [$mosque, 'png']))->assertOk()->assertDownload("qr-{$mosque->code}.png");

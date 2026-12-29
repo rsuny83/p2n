@@ -22,7 +22,7 @@ import {
     TrashIcon,
     UserIcon,
 } from '@heroicons/react/24/outline';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 function MosqueForm({ mosque, onDone }) {
@@ -128,10 +128,10 @@ function MosqueCard({ mosque, onEdit, onDelete }) {
                 <CopyLink url={joinUrl} />
                 <Toggle id={`active-${id}`} label="Link is on" hint={is_active ? undefined : 'New members are not counted for this mosque.'} checked={is_active} onChange={switchLink} />
                 <div className="-mx-3 -mb-2 flex flex-wrap border-t border-line pt-2">
-                    <a href={route('admin.mosques.poster', id)} target="_blank" rel="noopener" className={`${action} text-primary`}>
+                    <Link href={route('admin.leaflets.index', { mosque: id })} className={`${action} text-primary`}>
                         <PrinterIcon className="size-4.5" aria-hidden="true" />
-                        Poster
-                    </a>
+                        Leaflets
+                    </Link>
                     <a href={route('admin.mosques.qr-code', [id, 'png'])} download className={`${action} text-primary`}>
                         <ArrowDownTrayIcon className="size-4.5" aria-hidden="true" />
                         QR code
@@ -161,7 +161,7 @@ export default function Index({ mosques, totals, discount, status }) {
                 <>
                     <h1>Mosque partners</h1>
                     <p>
-                        Each mosque has its own link, QR code and poster. {totals.active} switched on, {totals.joined}{' '}
+                        Each mosque has its own link, QR code and leaflets. {totals.active} switched on, {totals.joined}{' '}
                         {totals.joined === 1 ? 'member' : 'members'} joined this way.{discount > 0 && ` They get ${discount}% off their first payment.`}
                     </p>
                 </>
@@ -177,7 +177,7 @@ export default function Index({ mosques, totals, discount, status }) {
                 </button>
                 {mosques.data.length === 0 && (
                     <EmptyState icon={BuildingLibraryIcon} title="No mosques yet">
-                        Add the first one. It gets its own link, a QR code and a poster to print.
+                        Add the first one. It gets its own link, a QR code and leaflets to print.
                     </EmptyState>
                 )}
                 <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

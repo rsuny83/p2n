@@ -7,6 +7,33 @@ markScrolled();
 
 document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 
+// Leaflets as a picture: 1080 pixels wide for social media, sharper for print.
+document.querySelector('[data-save-image]')?.addEventListener('click', async ({ currentTarget: button }) => {
+    const label = button.querySelector('[aria-live]');
+    const leaflet = document.querySelector('.leaflet');
+    button.disabled = true;
+    label.textContent = 'Making the picture';
+
+    // The picture tool does not see colours that a drawing gets from a class.
+    leaflet.querySelectorAll('svg *').forEach((shape) => {
+        const { fill, stroke, strokeWidth } = getComputedStyle(shape);
+        Object.assign(shape.style, { fill, stroke, strokeWidth });
+    });
+
+    try {
+        const { toPng } = await import('html-to-image');
+        const link = document.createElement('a');
+        link.href = await toPng(leaflet, { canvasWidth: 1080, canvasHeight: Math.round((1080 * leaflet.offsetHeight) / leaflet.offsetWidth), pixelRatio: button.dataset.saveScale ?? 1, style: { margin: 0 } });
+        link.download = `${button.dataset.saveImage}.png`;
+        link.click();
+        label.textContent = 'Saved';
+    } catch {
+        label.textContent = 'That did not work, please try again';
+    }
+
+    button.disabled = false;
+});
+
 // The menu under the member's own photo.
 document.querySelectorAll('[data-user-menu]').forEach((menu) => {
     const button = menu.querySelector('button');

@@ -1,4 +1,5 @@
 import Art from '@/Components/Art';
+import ColorField from '@/Components/ColorField';
 import Field from '@/Components/Field';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
@@ -162,27 +163,7 @@ export default function BrandSettings({
                         </Section>
                         <Section title="Colours">
                             {Object.entries(colors).map(([name, label]) => (
-                                <div key={name}>
-                                    <InputLabel htmlFor={name} value={label} />
-                                    <div className="control">
-                                        <input
-                                            type="color"
-                                            aria-label={`Pick: ${label}`}
-                                            value={data[name]}
-                                            onChange={(event) => setData(name, event.target.value)}
-                                            className="control-swatch"
-                                        />
-                                        <input
-                                            id={name}
-                                            value={data[name]}
-                                            maxLength="7"
-                                            spellCheck="false"
-                                            onChange={(event) => setData(name, event.target.value)}
-                                            className="control-input ps-16 font-mono"
-                                        />
-                                    </div>
-                                    <InputError message={errors[name]} className="mt-2" />
-                                </div>
+                                <ColorField key={name} id={name} label={label} value={data[name]} error={errors[name]} onChange={(color) => setData(name, color)} />
                             ))}
                             <div
                                 className="rounded-control border border-ink/10 p-6 sm:col-span-2"

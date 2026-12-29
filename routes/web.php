@@ -2,11 +2,11 @@
 
 use App\Http\Controllers\Admin\BrandSettingsController;
 use App\Http\Controllers\Admin\DiscountCodeController;
+use App\Http\Controllers\Admin\LeafletController;
 use App\Http\Controllers\Admin\MailSettingsController;
 use App\Http\Controllers\Admin\MatchSuggestionController;
 use App\Http\Controllers\Admin\MembershipController as AdminMembershipController;
 use App\Http\Controllers\Admin\MembershipSettingsController;
-use App\Http\Controllers\Admin\MosqueMaterialController;
 use App\Http\Controllers\Admin\MosquePartnerController;
 use App\Http\Controllers\Admin\ProfileReviewController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -126,8 +126,10 @@ Route::middleware(['auth', 'verified', 'permission:manage mosque partners'])->pr
     Route::post('/mosques', [MosquePartnerController::class, 'store'])->name('mosques.store');
     Route::put('/mosques/{mosque}', [MosquePartnerController::class, 'update'])->name('mosques.update');
     Route::delete('/mosques/{mosque}', [MosquePartnerController::class, 'destroy'])->name('mosques.destroy');
-    Route::get('/mosques/{mosque}/poster', [MosqueMaterialController::class, 'poster'])->name('mosques.poster');
-    Route::get('/mosques/{mosque}/qr-code.{format}', [MosqueMaterialController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('mosques.qr-code');
+    Route::get('/mosques/{mosque}/qr-code.{format}', [LeafletController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('mosques.qr-code');
+
+    Route::get('/leaflets', [LeafletController::class, 'index'])->name('leaflets.index');
+    Route::get('/leaflets/{format}/{mosque?}', [LeafletController::class, 'show'])->name('leaflets.show');
 });
 
 Route::middleware(['auth', 'verified', 'permission:manage membership plan'])->prefix('admin')->name('admin.')->group(function () {
@@ -140,6 +142,8 @@ Route::middleware(['auth', 'verified', 'permission:manage membership plan'])->pr
 Route::middleware(['auth', 'verified', 'permission:manage settings'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/brand-settings', [BrandSettingsController::class, 'edit'])->name('brand-settings.edit');
     Route::post('/brand-settings', [BrandSettingsController::class, 'update'])->name('brand-settings.update');
+
+    Route::put('/leaflets', [LeafletController::class, 'update'])->name('leaflets.update');
 
     Route::get('/site-settings', [SiteSettingsController::class, 'edit'])->name('site-settings.edit');
     Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');

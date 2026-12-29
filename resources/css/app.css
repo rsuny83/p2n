@@ -725,15 +725,104 @@
     text-underline-offset: 5px;
 }
 
-/* The mosque poster: exactly one A4 page, with its background printed. */
-@page poster {
+/* Leaflets, posters and pictures to share. 1em is 1/37 of the width, so one design fits every format. */
+@page leaflet-a5 {
+    size: A5;
+    margin: 0;
+}
+
+@page leaflet-a4 {
     size: A4;
     margin: 0;
 }
 
-.poster {
-    page: poster;
-    width: 210mm;
-    height: 297mm;
+.leaflet {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8em;
+    overflow: hidden;
+    width: 37em;
+    margin-inline: auto;
+    padding: 2em 2.4em 1.4em;
+    text-align: center;
+    background: var(--color-surface);
     print-color-adjust: exact;
+}
+
+.leaflet-a5 {
+    page: leaflet-a5;
+    height: 52.5em;
+    font-size: 4mm;
+    --top: 18em;
+}
+
+.leaflet-a4 {
+    page: leaflet-a4;
+    height: 52.32em;
+    font-size: 5.6757mm;
+    --top: 18em;
+}
+
+.leaflet-post {
+    height: 37em;
+    font-size: 14.5946px;
+    --top: 16.6em;
+}
+
+.leaflet-story {
+    height: 65.78em;
+    font-size: 14.5946px;
+    --top: 23em;
+    --side: 0.4;
+    --widest: 20em;
+}
+
+.leaflet-top {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: var(--top);
+    background: var(--color-primary);
+    border-end-start-radius: 50% 3em;
+    border-end-end-radius: 50% 3em;
+    overflow: hidden;
+}
+
+/* Takes the room that the text leaves, so that a longer text makes the arches smaller. */
+.leaflet-scene {
+    container-type: size;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 8em;
+}
+
+.leaflet-arches {
+    --scene: min(100cqh, var(--widest, 17em));
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.7em;
+    height: 100%;
+}
+
+.leaflet-middle {
+    width: calc(var(--scene) * 0.76);
+    height: var(--scene);
+}
+
+.leaflet-side {
+    width: calc(var(--scene) * var(--side, 0.5));
+    height: calc(var(--scene) * 0.78);
+}
+
+/* Fills the frame on the leaflets page. */
+.leaflet-preview {
+    overflow: hidden;
+}
+
+.leaflet-preview .leaflet {
+    font-size: calc(100vw / 37);
 }

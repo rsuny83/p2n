@@ -21,6 +21,7 @@ import {
     IdentificationIcon,
     MagnifyingGlassIcon,
     SparklesIcon,
+    PrinterIcon,
     SwatchIcon,
     XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -40,6 +41,7 @@ const linksFor = ({ member, can }, membership) =>
         can.manageReports && { name: 'admin.reports.index', label: 'Reports', icon: FlagIcon, tab: 'Reports' },
         can.suggestMatches && { name: 'admin.suggestions.index', label: 'Match suggestions', icon: SparklesIcon },
         can.manageMosques && { name: 'admin.mosques.index', label: 'Mosque partners', icon: BuildingLibraryIcon },
+        can.manageMosques && { name: 'admin.leaflets.index', label: 'Leaflets', icon: PrinterIcon },
         can.manageMemberships && { name: 'admin.memberships.index', label: 'Memberships', icon: CreditCardIcon },
         can.manageSettings && { name: 'admin.site-settings.edit', label: 'Site rules', icon: AdjustmentsHorizontalIcon },
         can.manageSettings && { name: 'admin.membership-settings.edit', label: 'Membership settings', icon: CurrencyPoundIcon },

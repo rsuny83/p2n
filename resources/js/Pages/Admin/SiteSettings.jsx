@@ -46,6 +46,15 @@ export default function SiteSettings({ settings, factors, status }) {
                         <Section title="Joining">
                             <div className="sm:col-span-2">
                                 <Toggle
+                                    id="require_identity_check"
+                                    label="New members must show who they are"
+                                    hint="A photo ID or a selfie with a code. You can approve a profile only after you accepted it. The picture is deleted as soon as you decide."
+                                    checked={data.require_identity_check}
+                                    onChange={(checked) => setData('require_identity_check', checked)}
+                                />
+                            </div>
+                            <div className="border-t border-line pt-4 sm:col-span-2">
+                                <Toggle
                                     id="require_email_verification"
                                     label="Members must confirm their email address"
                                     hint="When this is on, new members open the link in their email before they can use the dashboard."

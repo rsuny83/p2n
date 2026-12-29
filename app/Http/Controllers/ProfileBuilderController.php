@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\IdentityStatus;
 use App\Http\Requests\UpdateProfileStepRequest;
 use App\Models\Profile;
 use App\Settings\SiteSettings;
@@ -57,8 +58,10 @@ class ProfileBuilderController extends Controller
         $steps = array_keys(Profile::Steps);
         $following = $steps[array_search($step, $steps, true) + 1] ?? $nextStep;
 
-        return $following === null
-            ? to_route('dashboard')
-            : to_route('profile-builder.edit', $following);
+        return match (true) {
+            $following !== null => to_route('profile-builder.edit', $following),
+            $profile->needsIdentityCheck() && $profile->identityCheck?->status !== IdentityStatus::Waiting => to_route('identity-check.show'),
+            default => to_route('dashboard'),
+        };
     }
 }

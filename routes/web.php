@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BrandSettingsController;
 use App\Http\Controllers\Admin\DiscountCodeController;
+use App\Http\Controllers\Admin\IdentityPictureController;
 use App\Http\Controllers\Admin\LeafletController;
 use App\Http\Controllers\Admin\MailSettingsController;
 use App\Http\Controllers\Admin\MatchSuggestionController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\BlockController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\IdentityCheckController;
 use App\Http\Controllers\InterestController;
 use App\Http\Controllers\JoinController;
 use App\Http\Controllers\MatchPreferencesController;
@@ -68,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/photos/{photo}/{size}', [ProfilePhotoController::class, 'show'])
         ->whereUuid('photo')->whereIn('size', ['large', 'card', 'blurred'])->name('photos.show');
 
+    Route::get('/identity-check', [IdentityCheckController::class, 'show'])->name('identity-check.show');
+    Route::post('/identity-check', [IdentityCheckController::class, 'store'])->middleware('throttle:10,1')->name('identity-check.store');
+
     Route::get('/marriage-profile/{step?}', [ProfileBuilderController::class, 'edit'])
         ->whereIn('step', array_keys(Profile::Steps))->name('profile-builder.edit');
     Route::put('/marriage-profile/{step}', [ProfileBuilderController::class, 'update'])
@@ -114,6 +119,7 @@ Route::middleware(['auth', 'verified', 'permission:manage reports'])->prefix('ad
 Route::middleware(['auth', 'verified', 'permission:review profiles'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/reviews', [ProfileReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/{profile}', [ProfileReviewController::class, 'show'])->name('reviews.show');
+    Route::get('/reviews/{profile}/identity', IdentityPictureController::class)->middleware('permission:verify members')->name('reviews.identity');
     Route::put('/reviews/{profile}', [ProfileReviewController::class, 'update'])->name('reviews.update');
 });
 

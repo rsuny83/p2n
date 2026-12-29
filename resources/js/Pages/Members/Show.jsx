@@ -7,7 +7,7 @@ import SafetyMenu from '@/Components/SafetyMenu';
 import SaveButton from '@/Components/SaveButton';
 import ScoreRing from '@/Components/ScoreRing';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, CheckBadgeIcon } from '@heroicons/react/24/outline';
 import { LockClosedIcon } from '@heroicons/react/24/solid';
 import { Head, Link } from '@inertiajs/react';
 
@@ -40,6 +40,12 @@ export default function Show({ member, answers, reasons, theirFit, reportReasons
 
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                     <ProfileHero name={member.firstName} age={member.age} gender={member.gender} line={`${member.occupation}, ${member.city}`} photos={member.photos}>
+                        {member.isIdentityChecked && (
+                            <p className="flex w-fit items-center gap-2 font-semibold text-accent-light">
+                                <CheckBadgeIcon className="size-6" aria-hidden="true" />
+                                Identity checked by our team
+                            </p>
+                        )}
                         <div className="flex items-center gap-5">
                             <ScoreRing score={member.score} size="lg" />
                             <div className="max-w-64">

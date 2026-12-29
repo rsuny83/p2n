@@ -32,6 +32,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected static function booted(): void
     {
+        // The check was about the name before.
+        static::updated(fn (User $user) => $user->wasChanged('name') ? $user->profile()->first()?->identityCheck()->first()?->delete() : null);
+
         static::deleting(function (User $user): void {
             app(Memberships::class)->endFor($user);
             $user->subscriptions()->get()->each(function (Subscription $subscription): void {

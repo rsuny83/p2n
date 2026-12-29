@@ -66,6 +66,7 @@ class DashboardController extends Controller
                 'isVisible' => $profile->is_visible,
                 'rejectionReason' => $profile->rejection_reason,
                 'nextStep' => $profile->nextStep(),
+                'identity' => $profile->needsIdentityCheck() ? $profile->identityCheck?->status ?? 'missing' : null,
                 'strength' => $profile->strength(),
             ],
             'matchCount' => $scores->count(),

@@ -22,6 +22,14 @@ const bannerFor = (profile, matchCount) => {
         return { text: 'Your account is ready.', label: 'Open account settings', href: route('profile.edit') };
     }
 
+    if (profile.status === 'pending' && ['missing', 'rejected'].includes(profile.identity)) {
+        return {
+            text: profile.identity === 'missing' ? 'One last step before our team can approve you: show that it is really you.' : 'We need a new picture for your identity check.',
+            label: 'Show that it is me',
+            href: route('identity-check.show'),
+        };
+    }
+
     const editor = route('my-profile.edit');
 
     return {
@@ -57,9 +65,12 @@ const improvements = {
     maslak: { label: 'Add your maslak', href: () => `${route('my-profile.edit')}#faith` },
 };
 
-const pathSteps = ({ status, nextStep }, emailVerified) => [
+const identityNotes = { missing: 'With a photo ID or a selfie', waiting: 'Our team is looking at it', rejected: 'Please send a new picture' };
+
+const pathSteps = ({ status, nextStep, identity }, emailVerified) => [
     { label: 'Confirm your email', note: emailVerified ? 'Done' : 'Open the link we sent you', done: emailVerified },
     { label: 'Create your marriage profile', note: nextStep ? 'Not finished yet' : 'Done', done: !nextStep },
+    ...(identity ? [{ label: 'Show that it is you', note: identityNotes[identity], done: identity === 'waiting' }] : []),
     { label: 'Review by our team', note: reviewNotes[status] ?? 'After you finish it' },
     { label: 'Meet your matches', note: 'Once you are approved' },
 ];

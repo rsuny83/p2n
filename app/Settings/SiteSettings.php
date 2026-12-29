@@ -11,6 +11,11 @@ class SiteSettings extends Settings
 {
     public bool $require_email_verification;
 
+    /**
+     * Whether the team must see a photo ID or a selfie before it can approve a new member.
+     */
+    public bool $require_identity_check;
+
     public int $maximum_photos;
 
     /**

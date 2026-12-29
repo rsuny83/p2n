@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\IdentityStatus;
 use App\Enums\InterestStatus;
 use App\Enums\ProfileStatus;
 use App\Http\Requests\MatchFiltersRequest;
@@ -79,6 +80,7 @@ class MemberController extends Controller
                 ...$member->summaryFor($request->user(), $connections),
                 'photos' => $member->photosFor($request->user(), $connections),
                 'photoPrivacy' => $member->photo_privacy,
+                'isIdentityChecked' => $member->identityCheck?->status === IdentityStatus::Accepted,
                 'aboutMe' => $member->about_me,
                 'lookingFor' => $member->looking_for,
             ],

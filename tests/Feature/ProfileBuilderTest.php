@@ -36,7 +36,7 @@ class ProfileBuilderTest extends TestCase
 
         $this->assertSame(ProfileStatus::Draft, $profile->refresh()->status);
 
-        $this->put(route('profile-builder.update', 'words'), $this->words())->assertRedirect(route('dashboard'));
+        $this->put(route('profile-builder.update', 'words'), $this->words())->assertRedirect(route('identity-check.show'));
 
         $this->assertSame(ProfileStatus::Pending, $profile->refresh()->status);
         $this->assertNotNull($profile->submitted_at);

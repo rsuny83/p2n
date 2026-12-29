@@ -5,6 +5,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { ChevronRightIcon, ClipboardDocumentCheckIcon } from '@heroicons/react/24/outline';
 import { Head, Link } from '@inertiajs/react';
 
+const identityLabels = { missing: 'No identity check yet', waiting: 'Identity check to look at', rejected: 'Waits for a new identity check' };
+
 const filters = { waiting: 'Waiting', approved: 'Approved', rejected: 'Needs a change' };
 
 const emptyTexts = {
@@ -70,6 +72,7 @@ export default function Index({ filter, search, counts, profiles, status }) {
                                     <strong className="block truncate font-display text-lg text-primary">{profile.name}</strong>
                                     {profile.age} years, {profile.city}
                                     <span className="block text-sm text-ink/70">Sent {profile.submittedAt}</span>
+                                    {profile.identity && <span className="block text-sm font-semibold">{identityLabels[profile.identity]}</span>}
                                 </span>
                                 {profile.newPhotos > 0 && (
                                     <span className="shrink-0 text-sm font-semibold">

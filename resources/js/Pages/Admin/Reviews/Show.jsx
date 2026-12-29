@@ -12,22 +12,65 @@ const decisions = { approved: 'Approve', rejected: 'Ask for a change' };
 
 const photoDecisions = { approved: 'Accept', rejected: 'Refuse' };
 
+const identityDecisions = { accepted: 'It is them', rejected: 'Ask for a new one' };
+
 const commonReasons = [
+    'The picture for your identity check is not clear. Please take it again.',
     'Please write a little more about yourself.',
     'Please use a clear and recent photo of only yourself.',
     'Please remove contact details from your profile.',
     'Some answers do not match each other. Please check them.',
 ];
 
-export default function Show({ profile, answers, photos }) {
+function Identity({ identity, value, onChange, error }) {
+    const { isNeeded, status, kind, code, pictureUrl, note, decidedAt } = identity;
+
+    if (!status && !isNeeded) {
+        return null;
+    }
+
+    return (
+        <Panel title="Identity check">
+            {!status && <p>This member has not sent anything yet, so you cannot approve the profile. The dashboard reminds them.</p>}
+            {status === 'accepted' && <p>{kind} accepted {decidedAt}. The picture is deleted.</p>}
+            {status === 'rejected' && (
+                <p>
+                    You asked for a new picture {decidedAt}: {note}
+                </p>
+            )}
+            {status === 'waiting' && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                    {pictureUrl ? (
+                        <a href={pictureUrl} target="_blank" rel="noopener" aria-label="Open the picture in full size">
+                            <img src={pictureUrl} alt={`${kind} of this member`} className="max-h-80 w-full rounded-control border border-line bg-surface object-contain" />
+                        </a>
+                    ) : (
+                        <p>The picture is missing. Please ask for a new one.</p>
+                    )}
+                    <div className="grid content-start gap-4">
+                        <p>
+                            <strong className="block">{kind}</strong>
+                            {code ? `The paper must show the code ${code}. Compare the face with the profile photos.` : 'Compare the name, the age and the face with the profile.'}
+                        </p>
+                        <ChoiceField name="identity" label="Is this the same person?" options={identityDecisions} columns={1} value={value} onChange={onChange} error={error} />
+                        <p className="text-sm text-ink/70">The picture is deleted when you save.</p>
+                    </div>
+                </div>
+            )}
+        </Panel>
+    );
+}
+
+export default function Show({ profile, identity, answers, photos }) {
     const { data, setData, put, processing, errors } = useForm({
         version: profile.version,
         decision: '',
+        identity: '',
         photos: {},
         reason: '',
     });
 
-    const needsReason = data.decision === 'rejected' || Object.values(data.photos).includes('rejected');
+    const needsReason = data.decision === 'rejected' || data.identity === 'rejected' || Object.values(data.photos).includes('rejected');
 
     const submit = (event) => {
         event.preventDefault();
@@ -54,6 +97,7 @@ export default function Show({ profile, answers, photos }) {
 
             <form onSubmit={submit} className="page-body items-start lg:grid-cols-[1.5fr_1fr]">
                 <div className="grid gap-4">
+                    {identity && <Identity identity={identity} value={data.identity} onChange={(decision) => setData('identity', decision)} error={errors.identity} />}
                     <Panel title="Photos">
                         {photos.length === 0 ? (
                             <p>This member has no photos.</p>
@@ -148,6 +192,7 @@ export default function Show({ profile, answers, photos }) {
                             </div>
                         </div>
                     )}
+                    {identity?.status !== 'waiting' && <InputError message={errors.identity} />}
                     <PrimaryButton disabled={processing}>Save and tell the member</PrimaryButton>
                 </section>
             </form>

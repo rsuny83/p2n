@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\IdentityStatus;
 use App\Enums\InterestStatus;
 use App\Enums\PhotoStatus;
 use App\Enums\ProfileStatus;
 use App\Services\Connections;
+use App\Settings\SiteSettings;
 use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Multicaret\Acquaintances\Models\Friendship;
 use Multicaret\Acquaintances\Status;
@@ -55,6 +58,13 @@ class Profile extends Model implements HasMedia
         'words' => ['about_me', 'looking_for'],
     ];
 
+    protected static function booted(): void
+    {
+        // The check was about this date of birth. Through the model, so that the picture goes too.
+        static::updated(fn (Profile $profile) => $profile->wasChanged('date_of_birth') ? $profile->identityCheck()->first()?->delete() : null);
+        static::deleting(fn (Profile $profile) => $profile->identityCheck()->first()?->delete());
+    }
+
     /**
      * @return array<string, string>
      */
@@ -81,6 +91,32 @@ class Profile extends Model implements HasMedia
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasOne<IdentityCheck, $this>
+     */
+    public function identityCheck(): HasOne
+    {
+        return $this->hasOne(IdentityCheck::class);
+    }
+
+    /**
+     * Members who were approved before keep their place without one.
+     */
+    public function needsIdentityCheck(): bool
+    {
+        return $this->approved_at === null
+            && app(SiteSettings::class)->require_identity_check
+            && $this->identityCheck?->status !== IdentityStatus::Accepted;
+    }
+
+    /**
+     * Written on paper in the selfie, so that nobody can send a picture they found.
+     */
+    public function identityCode(): string
+    {
+        return str_pad((string) (hexdec(substr(hash_hmac('sha256', "identity-{$this->id}", config('app.key')), 0, 6)) % 10000), 4, '0', STR_PAD_LEFT);
     }
 
     /**

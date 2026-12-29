@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\IdentityKind;
+use App\Enums\IdentityStatus;
 use App\Enums\PhotoStatus;
 use App\Enums\ProfileStatus;
 use App\Http\Controllers\Controller;
@@ -43,12 +45,13 @@ class ProfileReviewController extends Controller
             'filter' => $filter,
             'search' => $search ?: null,
             'counts' => $counts,
-            'profiles' => $lists[$filter]->with(['user', 'media'])
+            'profiles' => $lists[$filter]->with(['user', 'media', 'identityCheck'])
                 ->orderBy('submitted_at', $filter === 'waiting' ? 'asc' : 'desc')
                 ->paginate(20)->withQueryString()
                 ->through(fn (Profile $profile): array => [
                     ...$this->summary($profile),
                     'photoUrl' => $this->photoUrl($request, $profile->getMedia(Profile::Photos)->first()),
+                    'identity' => $profile->needsIdentityCheck() ? $profile->identityCheck?->status ?? 'missing' : null,
                     'newPhotos' => $profile->getMedia(Profile::Photos, ['status' => PhotoStatus::Pending->value])->count(),
                 ]),
             'status' => session('status'),
@@ -70,6 +73,7 @@ class ProfileReviewController extends Controller
                 'aboutMe' => $profile->about_me,
                 'lookingFor' => $profile->looking_for,
             ],
+            'identity' => $request->user()->can('verify members') ? $this->identity($profile) : null,
             'answers' => $profile->answers(),
             'photos' => $request->user()->can('moderate photos')
                 ? $profile->photos()->orderBy('order_column')->get()->map(fn (Media $photo): array => [
@@ -86,9 +90,14 @@ class ProfileReviewController extends Controller
     {
         $decision = $request->enum('decision', ProfileStatus::class);
         $photoDecisions = $request->validated('photos', []);
+        $identityDecision = $request->enum('identity', IdentityStatus::class);
         $isNewDecision = $decision !== null && $decision !== $profile->status;
 
-        DB::transaction(function () use ($request, $profile, $decision, $photoDecisions): void {
+        DB::transaction(function () use ($request, $profile, $decision, $photoDecisions, $identityDecision): void {
+            if ($identityDecision !== null) {
+                $profile->identityCheck->decide($identityDecision, $request->user(), $request->validated('reason'));
+            }
+
             foreach ($profile->photos()->whereIn('uuid', array_keys($photoDecisions))->get() as $photo) {
                 $photo->setCustomProperty('status', $photoDecisions[$photo->uuid])->save();
             }
@@ -106,12 +115,17 @@ class ProfileReviewController extends Controller
             ])->save();
         });
 
+        if ($identityDecision !== null) {
+            $profile->identityCheck->forgetPicture();
+        }
+
+        $needsNewIdentity = $identityDecision === IdentityStatus::Rejected;
         $rejectedPhotos = count(array_keys($photoDecisions, PhotoStatus::Rejected->value, true));
         $message = "Review of {$profile->user->name} saved.";
 
-        if ($isNewDecision || $rejectedPhotos > 0) {
+        if ($isNewDecision || $rejectedPhotos > 0 || $needsNewIdentity) {
             try {
-                $profile->user->notify(new ProfileReviewed($isNewDecision ? $decision : null, $rejectedPhotos, $request->validated('reason')));
+                $profile->user->notify(new ProfileReviewed($isNewDecision ? $decision : null, $rejectedPhotos, $request->validated('reason'), $needsNewIdentity));
             } catch (TransportExceptionInterface $exception) {
                 report($exception);
                 $message .= ' The email to the member could not be sent. Check the email settings.';
@@ -119,6 +133,24 @@ class ProfileReviewController extends Controller
         }
 
         return to_route('admin.reviews.index')->with('status', $message);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function identity(Profile $profile): array
+    {
+        $check = $profile->identityCheck;
+
+        return [
+            'isNeeded' => $profile->needsIdentityCheck(),
+            'status' => $check?->status,
+            'kind' => $check?->kind->label(),
+            'code' => $check?->kind === IdentityKind::Selfie ? $profile->identityCode() : null,
+            'pictureUrl' => $check?->path === null ? null : route('admin.reviews.identity', [$profile, 'v' => $check->updated_at->getTimestamp()]),
+            'note' => $check?->note,
+            'decidedAt' => $check?->decided_at?->diffForHumans(),
+        ];
     }
 
     /**

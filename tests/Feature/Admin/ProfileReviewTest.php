@@ -8,6 +8,7 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\ProfileReviewed;
 use App\Settings\MailSettings;
+use App\Settings\SiteSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -21,6 +22,14 @@ class ProfileReviewTest extends TestCase
     use RefreshDatabase;
 
     private const string Reason = 'Please use a clear and recent photo.';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // IdentityCheckTest covers this rule.
+        app(SiteSettings::class)->fill(['require_identity_check' => false])->save();
+    }
 
     public function test_members_cannot_open_or_decide_reviews(): void
     {

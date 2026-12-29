@@ -7,7 +7,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells a member the result of a review. The decision is null when only photos were judged.
+ * Tells a member the result of a review. The decision is null when only photos or the identity check were judged.
  */
 class ProfileReviewed extends Notification
 {
@@ -15,6 +15,7 @@ class ProfileReviewed extends Notification
         public ?ProfileStatus $decision,
         public int $rejectedPhotos = 0,
         public ?string $reason = null,
+        public bool $needsNewIdentity = false,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ class ProfileReviewed extends Notification
                 ->line('Our team has read your marriage profile and approved it.'),
             ProfileStatus::Rejected => $message->subject('Your profile needs a change')
                 ->line('Our team has read your marriage profile. It needs a change before other members can see it.'),
-            default => $message->subject('One of your photos needs a change'),
+            default => $message->subject($this->needsNewIdentity ? 'Please send your identity check again' : 'One of your photos needs a change'),
         };
 
         if ($this->rejectedPhotos > 0) {
@@ -43,8 +44,16 @@ class ProfileReviewed extends Notification
                 : "We could not accept {$this->rejectedPhotos} of your photos. Other members do not see them.");
         }
 
+        if ($this->needsNewIdentity) {
+            $message->line('We could not use the picture you sent to show who you are. We have deleted it. Please send a new one.');
+        }
+
         if (filled($this->reason)) {
             $message->line("Note from our team: {$this->reason}");
+        }
+
+        if ($this->needsNewIdentity && $this->decision !== ProfileStatus::Rejected) {
+            return $message->action('Send a new picture', route('identity-check.show'));
         }
 
         return $this->decision === ProfileStatus::Rejected || $this->rejectedPhotos > 0

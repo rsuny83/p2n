@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\IdentityKind;
 use App\Enums\ProfileStatus;
+use App\Models\IdentityCheck;
 use App\Models\MatchSuggestion;
 use App\Models\MosquePartner;
 use App\Models\Profile;
@@ -11,6 +13,7 @@ use App\Models\User;
 use App\Services\Connections;
 use App\Services\Conversations;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Twenty invented members, at least one for everything that can happen to a profile. For a developer's computer only.
@@ -96,6 +99,31 @@ class DemoMembersSeeder extends Seeder
         $this->contacts();
         $this->mosques();
         $this->suggestions();
+        $this->identityChecks();
+    }
+
+    /**
+     * Noor sent a selfie, Hamza did not yet, and two members were checked before.
+     */
+    private function identityChecks(): void
+    {
+        if (IdentityCheck::exists()) {
+            return;
+        }
+
+        $profile = fn (string $name): ?Profile => User::firstWhere('email', "{$name}@example.com")?->profile;
+
+        foreach (['noor', 'hamza'] as $name) {
+            Profile::whereKey($profile($name)?->id)->where('status', ProfileStatus::Pending)->update(['approved_at' => null]);
+        }
+
+        foreach (['aisha', 'groom'] as $name) {
+            IdentityCheck::factory()->accepted()->create(['profile_id' => $profile($name)->id]);
+        }
+
+        if ($profile('noor')?->status === ProfileStatus::Pending) {
+            IdentityCheck::send($profile('noor'), IdentityKind::Selfie, UploadedFile::fake()->createWithContent('selfie.jpg', $this->drawing('female')));
+        }
     }
 
     /**

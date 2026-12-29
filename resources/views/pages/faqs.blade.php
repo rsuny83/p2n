@@ -20,6 +20,9 @@
             'Can I cancel?' => 'Yes, at any time in your account. No more payments are taken, and your membership stays open until the last day you paid for.',
         ],
         'Safety' => [
+            ...(app(App\Settings\SiteSettings::class)->require_identity_check ? [
+                'How do you know that members are real?' => 'New members show our team a photo ID, or a selfie with a code, before we approve them. Other members never see that picture, and we delete it as soon as we have decided.',
+            ] : []),
             'What if someone behaves badly?' => 'Block them to stop all contact, and report them so our team can look into it.',
         ],
     ];

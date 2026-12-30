@@ -1,3 +1,4 @@
+import ChipGroup from '@/Components/ChipGroup';
 import ChoiceField from '@/Components/ChoiceField';
 import Field from '@/Components/Field';
 import HeightField from '@/Components/HeightField';
@@ -25,7 +26,7 @@ const openings = {
 };
 
 /** The questions of one step. `answer(name)` returns the function that saves an answer in the form. */
-export default function ProfileQuestions({ step, gender, data, answer, errors, options, heights, photos, maximumPhotos, privacyHints }) {
+export default function ProfileQuestions({ step, gender, data, answer, errors, options, heights, photos, maximumPhotos, privacyHints, marriageQuestions }) {
     const choice = (name, label, choices = options[name], extra = {}) => (
         <ChoiceField name={name} label={label} options={choices} value={data[name]} onChange={answer(name)} error={errors[name]} {...extra} />
     );
@@ -122,6 +123,24 @@ export default function ProfileQuestions({ step, gender, data, answer, errors, o
                         {dropdown('smoking', 'Do you smoke?', SparklesIcon)}
                     </div>
                     {dropdown('relocate', 'Would you move for marriage?', MapIcon)}
+                </>
+            )}
+
+            {step === 'plans' && (
+                <>
+                    <p className="text-ink/80">Tap an answer, and tap it again to take it back. Approved members see your answers beside their own.</p>
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-x-8 gap-y-7">
+                        {Object.entries(marriageQuestions).map(([name, label]) => (
+                            <ChipGroup
+                                key={name}
+                                name={name}
+                                label={label}
+                                options={options[name]}
+                                values={data[name] ? [data[name]] : []}
+                                onChange={(values) => answer(name)(values.at(-1) ?? '')}
+                            />
+                        ))}
+                    </div>
                 </>
             )}
 

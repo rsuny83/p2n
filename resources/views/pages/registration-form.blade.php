@@ -1,4 +1,4 @@
-{{-- Two A4 pages with the same questions as online. The answers come from config/profile.php, so both always match. --}}
+{{-- Three A4 pages with the same questions as online. The answers come from config/profile.php, so both always match. --}}
 @php $title = Str::slug($brand->site_name.' registration form '.$mosque?->name); @endphp
 <!DOCTYPE html>
 <html lang="en-GB">
@@ -16,7 +16,7 @@
         <div class="flex flex-wrap items-center justify-center gap-4 p-4 print:hidden">
             <button type="button" data-print class="lift btn-primary"><x-heroicon-o-printer class="size-5" />Print or save as PDF</button>
             <a href="{{ route('admin.leaflets.index', array_filter(['mosque' => $mosque?->id])) }}" class="link-underline text-primary">Back to leaflets</a>
-            <p>Two pages. Print them on both sides of one sheet.</p>
+            <p>Three pages. Print the first two on both sides of one sheet. The marriage questions on the third are optional.</p>
         </div>
 
         <div class="grid justify-start gap-6 overflow-x-auto pb-8 sm:justify-center print:block print:overflow-visible print:pb-0">
@@ -103,6 +103,20 @@
                 </div>
 
                 <p class="text-center text-[3.2mm] text-primary">Hand this form to your mosque in a closed envelope. Only the {{ $brand->site_name }} team opens it.</p>
+            </section>
+
+            <section class="paper-form" aria-label="Third page">
+                <div class="grid gap-[3mm]">
+                    <h2>Marriage questions (optional)</h2>
+                    <p>These show who shares your plans for faith, family and the future. Members see your answers on your profile. Skip any you like.</p>
+                    <x-paper-line label="Full name" hint="(as on the first page)" />
+                </div>
+                <div class="grid gap-[7mm]">
+                    @foreach (config('profile.marriage_questions') as $question => $text)
+                        <x-paper-choice :question="$text" :options="$options[$question]" :columns="2" />
+                    @endforeach
+                </div>
+                <p class="text-center text-[3.2mm] text-primary">Put this page in the envelope with the first sheet.</p>
             </section>
         </div>
     </body>

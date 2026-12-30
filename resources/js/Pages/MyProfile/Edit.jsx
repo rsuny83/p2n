@@ -14,7 +14,7 @@ import { IdentificationIcon as IdentificationArtIcon } from '@heroicons/react/24
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect } from 'react';
 
-const steps = ['background', 'faith', 'photos', 'words'];
+const steps = ['background', 'faith', 'photos', 'words', 'plans'];
 
 export default function Edit({ profile: { gender, ...answers }, photos, cities, ages: [minimumAge, maximumAge], ...questionProps }) {
     const { data, setData, put, processing, errors, clearErrors, isDirty } = useForm(
@@ -51,7 +51,7 @@ export default function Edit({ profile: { gender, ...answers }, photos, cities, 
             header={
                 <>
                     <h1>Edit my profile</h1>
-                    <p>Everything you told us, on one page. Our team reads new answers before other members see your profile again.</p>
+                    <p>Everything you told us, on one page. Our team reads new answers before other members see your profile again. Marriage questions and photo privacy change right away.</p>
                 </>
             }
             art={<Art icon={IdentificationArtIcon} />}
@@ -106,6 +106,7 @@ export default function Edit({ profile: { gender, ...answers }, photos, cities, 
                     {part('photos')}
                     {part('words')}
                 </div>
+                {part('plans')}
 
                 <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-panel p-4 shadow-xl shadow-primary-deep/15 lg:bottom-6">
                     <p role="status" className="font-semibold max-sm:hidden">

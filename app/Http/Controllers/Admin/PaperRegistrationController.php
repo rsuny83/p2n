@@ -41,6 +41,7 @@ class PaperRegistrationController extends Controller
             'mosques' => MosquePartner::orderBy('name')->get(['id', 'name', 'city']),
             'chosen' => $request->integer('mosque') ?: null,
             'options' => config('profile.options'),
+            'marriageQuestions' => config('profile.marriage_questions'),
             'heights' => Profile::heightOptions(),
             'cities' => config('profile.cities'),
             'ages' => [config('profile.minimum_age'), config('profile.maximum_age')],

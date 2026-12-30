@@ -10,6 +10,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 const texts = {
     background: ['Your background', 'These answers help us suggest people who suit you.'],
     faith: ['Faith and daily life', 'Answer honestly. There is no perfect profile.'],
+    plans: ['Marriage questions', 'They show who shares your plans for faith, family and the future. Skip any you like.'],
     photos: ['Your photos', 'You can skip the pictures for now, but choose who may see them.'],
     words: ['In your own words', 'This is what people read first. A few real sentences are better than a long list.'],
 };
@@ -17,6 +18,7 @@ const texts = {
 const questions = {
     background: ['marital_status', 'children', 'ethnicity', 'height_cm', 'education', 'occupation', 'residency'],
     faith: ['religious_practice', 'prayer', 'maslak', 'hijab_or_beard', 'smoking', 'relocate'],
+    plans: [],
     photos: ['photo_privacy'],
     words: ['about_me', 'looking_for'],
 };
@@ -32,13 +34,15 @@ function StepForm({ step, profile, summary, photos, ...questionProps }) {
     const steps = Object.keys(questions);
     const previous = steps[steps.indexOf(step) - 1];
     const isLast = step === steps.at(-1);
+    const isOptional = step === 'plans';
+    const names = isOptional ? Object.keys(questionProps.marriageQuestions) : questions[step];
     const { data, setData, put, processing, errors, setError, clearErrors } = useForm(
-        Object.fromEntries(questions[step].map((name) => [name, profile[name] ?? ''])),
+        Object.fromEntries(names.map((name) => [name, profile[name] ?? ''])),
     );
 
     useShowFirstError(errors);
 
-    const required = questions[step].filter((name) => !optional.includes(name));
+    const required = names.filter((name) => !optional.includes(name));
     const isAnswered = (name) => (step === 'words' ? data[name].trim().length >= minimumLength : data[name] !== '');
     const missing = required.filter((name) => !isAnswered(name));
 
@@ -50,7 +54,7 @@ function StepForm({ step, profile, summary, photos, ...questionProps }) {
     const submit = (event) => {
         event.preventDefault();
 
-        if (missing.length) {
+        if (missing.length && !isOptional) {
             setError(
                 Object.fromEntries(
                     missing.map((name) => [

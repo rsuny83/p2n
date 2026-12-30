@@ -4,6 +4,7 @@ export const signUpSteps = {
     account: 'Your account',
     background: 'Your background',
     faith: 'Faith and daily life',
+    plans: 'Marriage questions',
     photos: 'Your photos',
     words: 'In your own words',
 };

@@ -45,7 +45,7 @@ class Matchmaker
 
         return $candidates->toBase()
             ->orderByDesc('id')
-            ->get(['id', 'date_of_birth', 'preferences', ...self::Answers])
+            ->get(['id', 'date_of_birth', 'preferences', ...self::Answers, ...Profile::marriageQuestions()])
             ->mapWithKeys(fn (object $row): array => [$row->id => $this->percent($seeker, $this->facts((array) $row))])
             ->sortDesc();
     }
@@ -95,7 +95,7 @@ class Matchmaker
             'preferences' => json_decode($row['preferences'] ?? '[]', true) ?? [],
         ];
 
-        foreach (self::Answers as $answer) {
+        foreach ([...self::Answers, ...Profile::marriageQuestions()] as $answer) {
             $facts[$answer] = $row[$answer] ?? null;
         }
 
@@ -152,6 +152,7 @@ class Matchmaker
                 'answer' => match ($factor) {
                     'age' => "{$other->date_of_birth->age} years",
                     'location' => $other->city,
+                    'marriage_plans' => $this->plansInWords($seeker, $other),
                     default => config("profile.options.{$factor}.{$other->{$factor}}", ''),
                 },
                 'share' => $this->share($factor, $this->facts($seeker->getAttributes()), $this->facts($other->getAttributes())),
@@ -166,6 +167,75 @@ class Matchmaker
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * The marriage questions the other person answered, beside the answers of the viewer.
+     *
+     * @return list<array{question: string, theirs: string, yours: string|null, percent: int|null}>
+     */
+    public function marriageAnswers(Profile $viewer, Profile $other): array
+    {
+        $shares = $this->planShares($viewer->getAttributes(), $other->getAttributes());
+
+        return collect(Profile::marriageQuestions())
+            ->filter(fn (string $question): bool => filled($other->{$question}))
+            ->map(fn (string $question): array => [
+                'question' => config("profile.questions.{$question}"),
+                'theirs' => config("profile.options.{$question}.{$other->{$question}}"),
+                'yours' => filled($viewer->{$question}) ? config("profile.options.{$question}.{$viewer->{$question}}") : null,
+                'percent' => isset($shares[$question]) ? (int) round($shares[$question] * 100) : null,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The marriage questions in full, for the chat. Those where the two do not agree yet come first.
+     *
+     * @return list<string>
+     */
+    public function questionsToAsk(Profile $viewer, Profile $other): array
+    {
+        $shares = $this->planShares($viewer->getAttributes(), $other->getAttributes());
+
+        return collect(config('profile.marriage_questions'))
+            ->sortBy(fn (string $text, string $question): float => $shares[$question] ?? 0)
+            ->values()
+            ->all();
+    }
+
+    private function plansInWords(Profile $one, Profile $two): string
+    {
+        $shares = $this->planShares($one->getAttributes(), $two->getAttributes());
+
+        return count(array_filter($shares)).' of '.count($shares).' answers fit';
+    }
+
+    /**
+     * How well the marriage questions fit that both people answered. Somebody who is open fits with every answer.
+     *
+     * @param  array<string, mixed>  $one
+     * @param  array<string, mixed>  $two
+     * @return array<string, float>
+     */
+    private function planShares(array $one, array $two): array
+    {
+        $shares = [];
+
+        foreach (Profile::marriageQuestions() as $question) {
+            $answers = [$one[$question] ?? null, $two[$question] ?? null];
+
+            if (! in_array(null, $answers, true)) {
+                $shares[$question] = match (true) {
+                    $answers[0] === $answers[1] => 1.0,
+                    in_array('open', $answers, true) => 0.75,
+                    default => 0.0,
+                };
+            }
+        }
+
+        return $shares;
     }
 
     /**
@@ -194,6 +264,7 @@ class Matchmaker
             'education' => $this->levelShare(self::EducationLevels, $seeker['education'], $other['education'], 0.25),
             'religious_practice' => $this->levelShare(self::PracticeLevels, $seeker['religious_practice'], $other['religious_practice'], 0.4),
             'relocate' => $this->relocationShare($seeker, $other),
+            'marriage_plans' => collect($this->planShares($seeker, $other))->avg(),
             // Background counts only for members who say that it matters to them.
             default => null,
         };

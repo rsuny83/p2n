@@ -67,7 +67,7 @@ class DashboardTest extends TestCase
         $profile = Profile::factory()->create(['maslak' => null, 'preferences' => ['age_from' => 25, 'age_to' => 30, 'children' => ['none']]]);
 
         $this->actingAs($profile->user)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('profile.strength.missing', ['photo', 'maslak'])
+            ->where('profile.strength.missing', ['photo', 'maslak', 'plans'])
             ->where('profile.strength.percent', fn (int $percent): bool => $percent > 50 && $percent < 100)
             ->where('wishes', ['25 to 30 years', 'No children']));
     }

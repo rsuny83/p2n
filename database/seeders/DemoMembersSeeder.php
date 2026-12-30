@@ -53,6 +53,7 @@ class DemoMembersSeeder extends Seeder
     private const array SameAnswers = [
         'city' => 'Leeds', 'marital_status' => 'never_married', 'children' => 'none', 'religious_practice' => 'practising',
         'education' => 'bachelors', 'relocate' => 'within_uk',
+        'marriage_timing' => 'one_year', 'future_home' => 'near_family', 'future_children' => 'yes', 'faith_at_home' => 'centre',
     ];
 
     private const array Jobs = ['Teacher', 'Pharmacist', 'Accountant', 'Software engineer', 'Nurse', 'Solicitor', 'Graphic designer', 'Civil engineer', 'Optometrist', 'Business owner'];
@@ -207,11 +208,11 @@ class DemoMembersSeeder extends Seeder
             return Profile::factory()->draft()->for($user)->create(['gender' => $gender]);
         }
 
-        $profile = Profile::factory()->approved()->for($user)->make([
+        $profile = Profile::factory()->approved()->withMarriageAnswers()->for($user)->make([
             'gender' => $gender,
             'email_interests' => false,
             'email_messages' => false,
-            'date_of_birth' => now()->subYears(fake()->numberBetween(23, 38))->subDays(fake()->numberBetween(1, 300)),
+            'date_of_birth' => now()->subYears(fake()->numberBetween(23, 38))->subDays(fake()->numberBetween(1, 300))->startOfDay(),
             'height_cm' => fake()->randomElement($gender === 'female' ? [157, 163, 168] : [173, 178, 183]),
             'hijab_or_beard' => fake()->randomElement(array_keys(config("profile.options.hijab_or_beard.{$gender}"))),
             'occupation' => fake()->randomElement(self::Jobs),

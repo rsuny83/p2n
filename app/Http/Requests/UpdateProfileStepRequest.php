@@ -49,6 +49,7 @@ class UpdateProfileStepRequest extends FormRequest
                 'smoking' => $choice('smoking'),
                 'relocate' => $choice('relocate'),
             ],
+            'plans' => array_map($optionalChoice, array_combine(Profile::marriageQuestions(), Profile::marriageQuestions())),
             'photos' => [
                 'photo_privacy' => $choice('photo_privacy'),
             ],

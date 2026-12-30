@@ -36,12 +36,20 @@ const empty = {
     smoking: '',
     relocate: '',
     photo_privacy: '',
+    marriage_timing: '',
+    future_home: '',
+    future_children: '',
+    schooling: '',
+    work_and_home: '',
+    money: '',
+    faith_at_home: '',
+    family_role: '',
     about_me: '',
     looking_for: '',
     consent: false,
 };
 
-function Form({ mosques, chosen, cities, options, heights, privacyHints, ages: [minimumAge, maximumAge] }) {
+function Form({ mosques, chosen, cities, options, heights, marriageQuestions, privacyHints, ages: [minimumAge, maximumAge] }) {
     const { data, setData, post, processing, errors, clearErrors } = useForm({ ...empty, mosque_partner_id: chosen ?? '' });
 
     useShowFirstError(errors);
@@ -60,7 +68,7 @@ function Form({ mosques, chosen, cities, options, heights, privacyHints, ages: [
 
     const part = (step) => (
         <Panel title={signUpSteps[step]}>
-            <ProfileQuestions {...{ step, gender: data.gender, data, answer, errors, options, heights }} />
+            <ProfileQuestions {...{ step, gender: data.gender, data, answer, errors, options, heights, marriageQuestions }} />
         </Panel>
     );
 
@@ -114,6 +122,8 @@ function Form({ mosques, chosen, cities, options, heights, privacyHints, ages: [
                     {part('words')}
                 </div>
             </div>
+
+            {part('plans')}
 
             <Panel title="Photos and signature">
                 <div className="grid gap-6">

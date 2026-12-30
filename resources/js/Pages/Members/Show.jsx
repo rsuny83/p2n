@@ -1,5 +1,6 @@
 import FitBars from '@/Components/FitBars';
 import InterestButton from '@/Components/InterestButton';
+import MarriageAnswers from '@/Components/MarriageAnswers';
 import Panel from '@/Components/Panel';
 import ProfileFacts from '@/Components/ProfileFacts';
 import ProfileHero from '@/Components/ProfileHero';
@@ -20,7 +21,7 @@ const mutualText = (name, percent) => {
     return percent >= 40 ? `You meet part of what ${name} looks for.` : `${name} is looking for someone a little different.`;
 };
 
-export default function Show({ member, answers, reasons, theirFit, reportReasons, status }) {
+export default function Show({ member, answers, reasons, marriageAnswers, theirFit, reportReasons, status }) {
     const isLocked = member.photo && !member.photo.largeUrl;
 
     return (
@@ -65,6 +66,8 @@ export default function Show({ member, answers, reasons, theirFit, reportReasons
                         <FitBars reasons={reasons} single />
                     </Panel>
                 </div>
+
+                <MarriageAnswers name={member.firstName} answers={marriageAnswers} />
 
                 <ProfileFacts aboutTitle={`About ${member.firstName}`} aboutMe={member.aboutMe} lookingFor={member.lookingFor} answers={answers} />
             </div>

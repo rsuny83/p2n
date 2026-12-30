@@ -29,7 +29,10 @@ class ProfileBuilderTest extends TestCase
         $this->put(route('profile-builder.update', 'faith'), [
             'religious_practice' => 'practising', 'prayer' => 'five_daily', 'maslak' => '',
             'hijab_or_beard' => 'full_beard', 'smoking' => 'no', 'relocate' => 'open',
-        ])->assertRedirect(route('profile-builder.edit', 'photos'));
+        ])->assertRedirect(route('profile-builder.edit', 'plans'));
+
+        $this->put(route('profile-builder.update', 'plans'), ['future_children' => 'yes'])
+            ->assertRedirect(route('profile-builder.edit', 'photos'));
 
         $this->put(route('profile-builder.update', 'photos'), ['photo_privacy' => 'nobody'])
             ->assertRedirect(route('profile-builder.edit', 'words'));

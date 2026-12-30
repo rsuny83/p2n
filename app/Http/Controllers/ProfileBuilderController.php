@@ -31,7 +31,7 @@ class ProfileBuilderController extends Controller
         return Inertia::render('ProfileBuilder', [
             'step' => $step,
             'profile' => $profile->only([
-                'gender', 'residency', 'maslak', ...array_merge(...array_values(Profile::Steps)),
+                'gender', 'residency', 'maslak', ...Profile::marriageQuestions(), ...array_merge(...array_values(Profile::Steps)),
             ]),
             'summary' => [
                 'name' => $request->user()->name,
@@ -42,6 +42,7 @@ class ProfileBuilderController extends Controller
             'maximumPhotos' => app(SiteSettings::class)->maximum_photos,
             'privacyHints' => config('profile.photo_privacy_hints'),
             'options' => config('profile.options'),
+            'marriageQuestions' => config('profile.marriage_questions'),
             'heights' => Profile::heightOptions(),
         ]);
     }

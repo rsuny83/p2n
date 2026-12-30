@@ -2,6 +2,7 @@ import {
     AcademicCapIcon,
     BookOpenIcon,
     CakeIcon,
+    ChatBubbleLeftRightIcon,
     GlobeAltIcon,
     HeartIcon,
     HomeModernIcon,
@@ -18,6 +19,7 @@ export const factorIcons = {
     religious_practice: BookOpenIcon,
     children: UserGroupIcon,
     relocate: HomeModernIcon,
+    marriage_plans: ChatBubbleLeftRightIcon,
 };
 
 const verdict = (percent) => (percent >= 75 ? 'Fits well' : percent >= 40 ? 'Fits partly' : 'Different');

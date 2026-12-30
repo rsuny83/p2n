@@ -7,6 +7,7 @@ use App\Models\Profile;
 use App\Notifications\MemberActivity;
 use App\Services\Connections;
 use App\Services\Conversations;
+use App\Services\Matchmaker;
 use App\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class MessageController extends Controller
     /**
      * One conversation beside the list. The page asks again every few seconds, so new messages appear by themselves.
      */
-    public function show(Request $request, int $profile): Response
+    public function show(Request $request, int $profile, Matchmaker $matchmaker): Response
     {
         [$conversations, $partner] = $this->open($request, $profile);
         $limit = min(600, max(self::PerPage, $request->integer('limit')));
@@ -45,6 +46,7 @@ class MessageController extends Controller
             'partner' => $conversations->partner($partner),
             'chat' => [...$chat, 'nextLimit' => min(600, $limit + self::PerPage), 'mayWrite' => $conversations->mayWriteTo($partner)],
             'conversations' => fn () => $conversations->all(),
+            'questionsToAsk' => fn () => $matchmaker->questionsToAsk($request->user()->profile, $partner),
             'reportReasons' => config('profile.report_reasons'),
             'status' => session('status'),
         ]);

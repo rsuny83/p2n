@@ -54,6 +54,13 @@ class ProfileFactory extends Factory
         return $this->state(['status' => ProfileStatus::Approved, 'reviewed_at' => now(), 'approved_at' => now()]);
     }
 
+    public function withMarriageAnswers(): static
+    {
+        return $this->state(fn (): array => collect(Profile::marriageQuestions())
+            ->mapWithKeys(fn (string $question): array => [$question => fake()->randomElement(array_keys(config("profile.options.{$question}")))])
+            ->all());
+    }
+
     /**
      * Just registered: only the answers from the sign-up form.
      */

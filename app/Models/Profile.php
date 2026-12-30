@@ -30,6 +30,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
     'gender', 'date_of_birth', 'city',
     'marital_status', 'children', 'ethnicity', 'height_cm', 'education', 'occupation', 'residency',
     'religious_practice', 'prayer', 'maslak', 'hijab_or_beard', 'smoking', 'relocate',
+    'marriage_timing', 'future_home', 'future_children', 'schooling', 'work_and_home', 'money', 'faith_at_home', 'family_role',
     'photo_privacy', 'about_me', 'looking_for', 'preferences',
 ])]
 class Profile extends Model implements HasMedia
@@ -48,13 +49,14 @@ class Profile extends Model implements HasMedia
     public const string Photos = 'photos';
 
     /**
-     * The steps after registration, with the answers each one must have.
+     * The steps after registration, with the answers each one must have. The marriage questions may be skipped.
      *
      * @var array<string, list<string>>
      */
     public const array Steps = [
         'background' => ['marital_status', 'children', 'ethnicity', 'height_cm', 'education', 'occupation'],
         'faith' => ['religious_practice', 'prayer', 'hijab_or_beard', 'smoking', 'relocate'],
+        'plans' => [],
         'photos' => ['photo_privacy'],
         'words' => ['about_me', 'looking_for'],
     ];
@@ -263,11 +265,12 @@ class Profile extends Model implements HasMedia
     }
 
     /**
-     * Save the changes. A finished profile goes to the review team, unless only its privacy changed.
+     * Save the changes. A finished profile goes to the review team, unless only its privacy or
+     * the marriage questions changed. Those have fixed answers, so there is nothing to read.
      */
     public function saveAndReview(): void
     {
-        $hasNewAnswers = array_diff(array_keys($this->getDirty()), ['photo_privacy']) !== [];
+        $hasNewAnswers = array_diff(array_keys($this->getDirty()), ['photo_privacy', ...self::marriageQuestions()]) !== [];
         $wasWaiting = $this->status === ProfileStatus::Pending;
 
         if ($this->nextStep() === null && ($hasNewAnswers || $this->status === ProfileStatus::Draft)) {
@@ -310,6 +313,7 @@ class Profile extends Model implements HasMedia
             ...$this->only(array_merge(...array_values(self::Steps))),
             'photo' => $this->getFirstMedia(self::Photos)?->uuid,
             'maslak' => $this->maslak,
+            'plans' => implode('', $this->only(self::marriageQuestions())),
         ];
 
         // Wishes are chosen in the search, which opens after the approval.
@@ -321,7 +325,7 @@ class Profile extends Model implements HasMedia
 
         return [
             'percent' => (int) floor((count($parts) - count($missing)) / count($parts) * 100),
-            'missing' => array_values(array_intersect($missing, ['photo', 'preferences', 'maslak'])),
+            'missing' => array_values(array_intersect($missing, ['photo', 'preferences', 'plans', 'maslak'])),
         ];
     }
 
@@ -488,6 +492,7 @@ class Profile extends Model implements HasMedia
 
     /**
      * The answers other members see. The UK status and "prefer not to say" stay with our team.
+     * The marriage questions have their own place, beside the answers of the reader.
      *
      * @return array<string, string>
      */
@@ -496,9 +501,18 @@ class Profile extends Model implements HasMedia
         $hidden = array_filter([
             config('profile.questions.residency'),
             $this->maslak === 'private' ? config('profile.questions.maslak') : null,
+            ...array_map(fn (string $question): string => config("profile.questions.{$question}"), self::marriageQuestions()),
         ]);
 
         return array_diff_key($this->answers(), array_flip($hidden));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function marriageQuestions(): array
+    {
+        return array_keys(config('profile.marriage_questions'));
     }
 
     /**

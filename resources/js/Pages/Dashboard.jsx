@@ -62,6 +62,7 @@ const bannerFor = (profile, matchCount) => {
 const improvements = {
     photo: { label: 'Add a photo of yourself', href: () => `${route('my-profile.edit')}#photos` },
     preferences: { label: 'Say who you are looking for', href: () => route('members.index', { wishes: 1 }) },
+    plans: { label: 'Answer the marriage questions', href: () => `${route('my-profile.edit')}#plans` },
     maslak: { label: 'Add your maslak', href: () => `${route('my-profile.edit')}#faith` },
 };
 

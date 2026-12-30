@@ -5,9 +5,9 @@ import MembershipNote from '@/Components/MembershipNote';
 import ProfileArch from '@/Components/ProfileArch';
 import SafetyMenu from '@/Components/SafetyMenu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { ArrowLeftIcon, ChatBubbleLeftRightIcon, PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ChatBubbleLeftRightIcon, LightBulbIcon, PaperAirplaneIcon } from '@heroicons/react/24/outline';
 import { Head, Link, useForm, usePoll } from '@inertiajs/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const openers = ['Assalamu alaikum, how are you?', 'Assalamu alaikum, thank you for accepting my interest.', 'What matters most to you in a marriage?'];
 
@@ -30,9 +30,10 @@ function ConversationList({ conversations, partner }) {
     );
 }
 
-function Chat({ partner, chat, reportReasons, status }) {
+function Chat({ partner, chat, questionsToAsk, reportReasons, status }) {
     const { messages, hasMore, nextLimit, seenUntil, mayWrite } = chat;
     const { data, setData, post, processing, errors, reset } = useForm({ body: '' });
+    const [showsQuestions, setShowsQuestions] = useState(false);
     const end = useRef(null);
     const input = useRef(null);
     const lastId = messages.at(-1)?.id;
@@ -57,6 +58,12 @@ function Chat({ partner, chat, reportReasons, status }) {
             onSuccess: () => reset(),
             onFinish: () => input.current?.focus(),
         });
+    };
+
+    const ask = (question) => {
+        setData('body', [data.body.trim(), question].filter(Boolean).join(' '));
+        setShowsQuestions(false);
+        input.current?.focus();
     };
 
     return (
@@ -141,6 +148,15 @@ function Chat({ partner, chat, reportReasons, status }) {
                 </div>
             )}
             {mayWrite && <form onSubmit={send} className="border-t border-line p-3 sm:p-4">
+                {showsQuestions && (
+                    <div id="questions-to-ask" className="mb-3 flex max-h-44 flex-wrap gap-2 overflow-y-auto">
+                        {questionsToAsk.map((question) => (
+                            <button key={question} type="button" onClick={() => ask(question)} className="chip text-start text-sm">
+                                {question}
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="flex items-end gap-3">
                     <textarea
                         ref={input}
@@ -159,13 +175,25 @@ function Chat({ partner, chat, reportReasons, status }) {
                     </button>
                 </div>
                 <InputError message={errors.body} className="mt-2" />
-                <p className="mt-2 text-xs text-ink/70">Never send money or bank details. Meet with family or in a public place.</p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+                    <p className="text-xs text-ink/70">Never send money or bank details. Meet with family or in a public place.</p>
+                    <button
+                        type="button"
+                        onClick={() => setShowsQuestions(!showsQuestions)}
+                        aria-expanded={showsQuestions}
+                        aria-controls="questions-to-ask"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-primary"
+                    >
+                        <LightBulbIcon className="size-5 text-accent-dark" aria-hidden="true" />
+                        <span className="link-underline">Questions to ask</span>
+                    </button>
+                </div>
             </form>}
         </section>
     );
 }
 
-export default function Index({ conversations, partner, chat, reportReasons, status }) {
+export default function Index({ conversations, partner, chat, questionsToAsk, reportReasons, status }) {
     usePoll(5000, { only: ['chat', 'conversations', 'waiting'] });
 
     return (
@@ -186,7 +214,7 @@ export default function Index({ conversations, partner, chat, reportReasons, sta
                     <div className="chat-frame">
                         <ConversationList conversations={conversations} partner={partner} />
                         {partner ? (
-                            <Chat key={partner.id} partner={partner} chat={chat} reportReasons={reportReasons} status={status} />
+                            <Chat key={partner.id} partner={partner} chat={chat} questionsToAsk={questionsToAsk} reportReasons={reportReasons} status={status} />
                         ) : (
                             <div className="grid place-content-center justify-items-center gap-5 bg-surface text-center max-lg:hidden">
                                 <Art icon={ChatBubbleLeftRightIcon} couple size="lg" />

@@ -53,6 +53,7 @@ return [
         'religious_practice' => 'Religious practice',
         'children' => 'Children',
         'relocate' => 'Moving home',
+        'marriage_plans' => 'Marriage questions',
     ],
 
     /*
@@ -154,6 +155,66 @@ return [
             'abroad' => 'In the UK or abroad',
             'open' => 'We can decide together',
         ],
+        'marriage_timing' => [
+            'one_year' => 'Within a year',
+            'two_years' => 'In one to two years',
+            'open' => 'When it feels right',
+        ],
+        'future_home' => [
+            'own_home' => 'In our own home',
+            'near_family' => 'Our own home, near family',
+            'with_family' => 'With parents or family',
+            'open' => 'We can decide together',
+        ],
+        'future_children' => [
+            'yes' => 'Yes, inshaAllah',
+            'no' => 'No',
+            'open' => 'I am open to it',
+        ],
+        'schooling' => [
+            'islamic' => 'Islamic school',
+            'state_madrasah' => 'State school and madrasah',
+            'state' => 'State school',
+            'open' => 'We can decide together',
+        ],
+        'work_and_home' => [
+            'husband_works' => 'He works, she looks after the home',
+            'both_work' => 'We both work and share the home',
+            'open' => 'We can decide together',
+        ],
+        'money' => [
+            'shared' => 'One shared budget',
+            'partly' => 'Partly shared, partly our own',
+            'separate' => 'Each keeps their own',
+            'open' => 'We can decide together',
+        ],
+        'faith_at_home' => [
+            'centre' => 'At the centre of everything we do',
+            'together' => 'We learn and grow together',
+            'personal' => 'Each in their own way',
+        ],
+        'family_role' => [
+            'from_start' => 'From the first conversation',
+            'when_serious' => 'Once we are both serious',
+            'open' => 'I am happy either way',
+        ],
+    ],
+
+    /*
+    | The marriage questions about faith, family and the future. Members may skip
+    | them. Two profiles are compared answer by answer, where "open" goes well with
+    | everything. Matched members can also send them as a first question in the chat.
+    */
+
+    'marriage_questions' => [
+        'marriage_timing' => 'When would you like to marry?',
+        'future_home' => 'Where would you like to live after the wedding?',
+        'future_children' => 'Would you like to have children together?',
+        'schooling' => 'Which school would you choose for children?',
+        'work_and_home' => 'How would you share work and home?',
+        'money' => 'How would you like to handle money?',
+        'faith_at_home' => 'What place should faith have in your home?',
+        'family_role' => 'When should our families be involved?',
     ],
 
     /*
@@ -174,6 +235,14 @@ return [
         'hijab_or_beard' => 'Hijab or beard',
         'smoking' => 'Smoking',
         'relocate' => 'Would move',
+        'marriage_timing' => 'When to marry',
+        'future_home' => 'Home after the wedding',
+        'future_children' => 'Children together',
+        'schooling' => 'School for children',
+        'work_and_home' => 'Work and home',
+        'money' => 'Money',
+        'faith_at_home' => 'Faith at home',
+        'family_role' => 'Family involved',
     ],
 
     /*

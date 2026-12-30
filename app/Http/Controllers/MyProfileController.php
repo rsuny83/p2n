@@ -58,13 +58,14 @@ class MyProfileController extends Controller
 
         return Inertia::render('MyProfile/Edit', [
             'profile' => [
-                ...$profile->only(['gender', 'city', 'residency', 'maslak', ...array_merge(...array_values(Profile::Steps))]),
+                ...$profile->only(['gender', 'city', 'residency', 'maslak', ...Profile::marriageQuestions(), ...array_merge(...array_values(Profile::Steps))]),
                 'date_of_birth' => $profile->date_of_birth->toDateString(),
             ],
             'photos' => $profile->ownPhotos(),
             'maximumPhotos' => $site->maximum_photos,
             'privacyHints' => config('profile.photo_privacy_hints'),
             'options' => config('profile.options'),
+            'marriageQuestions' => config('profile.marriage_questions'),
             'heights' => Profile::heightOptions(),
             'cities' => config('profile.cities'),
             'ages' => [config('profile.minimum_age'), config('profile.maximum_age')],

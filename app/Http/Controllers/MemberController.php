@@ -86,6 +86,7 @@ class MemberController extends Controller
             ],
             'answers' => $member->answersForMembers(),
             'reasons' => $this->matchmaker->reasons($viewer, $member),
+            'marriageAnswers' => $this->matchmaker->marriageAnswers($viewer, $member),
             'reportReasons' => config('profile.report_reasons'),
             'status' => session('status'),
             'theirFit' => (int) round(($this->matchmaker->fit($member, $viewer) ?? 0) * 100),
